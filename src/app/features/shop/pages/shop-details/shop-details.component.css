@@ -1,0 +1,192 @@
+:host { display: block; }
+
+.sd-page {
+  background: #f4f6f1;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+.sd-display {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+/* ---------- Entrance ---------- */
+.sd-rise {
+  opacity: 0;
+  animation: sd-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(var(--d, 0) * 70ms);
+}
+@keyframes sd-rise {
+  from { opacity: 0; transform: translateY(26px); filter: blur(6px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+
+.sd-pop {
+  opacity: 0;
+  animation: sd-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation-delay: calc(var(--d, 0) * 80ms + 300ms);
+}
+@keyframes sd-pop {
+  from { opacity: 0; transform: scale(0.6); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- Gallery: unveil + 3D tilt + crossfade ---------- */
+.sd-tilt-wrap { perspective: 1400px; filter: drop-shadow(0 40px 40px rgba(20, 50, 35, 0.28)); }
+
+.sd-stage {
+  --rx: 0deg; --ry: 0deg; --gx: 50%; --gy: 50%;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+  animation: sd-unveil 1.1s cubic-bezier(0.77, 0, 0.175, 1) both;
+}
+@keyframes sd-unveil {
+  from { clip-path: inset(0 0 100% 0 round 2rem); }
+  to   { clip-path: inset(0 0 0 0 round 2rem); }
+}
+
+.sd-slide {
+  opacity: 0;
+  transform: scale(1.12);
+  transition: opacity 0.9s ease, transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sd-slide.is-active { opacity: 1; transform: scale(1); }
+.sd-stage:hover .sd-slide.is-active { transform: scale(1.06); }
+
+.sd-glare {
+  background: radial-gradient(circle at var(--gx) var(--gy), rgba(255, 255, 255, 0.28), transparent 45%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.sd-stage:hover .sd-glare { opacity: 1; }
+
+.sd-bar-fill {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sd-bar-fill.is-on { transform: scaleX(1); }
+
+.sd-nav { transform: translateY(-50%); }
+@media (hover: hover) and (min-width: 1024px) {
+  .sd-nav { opacity: 0; }
+  .sd-nav-l { transform: translate(-12px, -50%); }
+  .sd-nav-r { transform: translate(12px, -50%); }
+  .sd-stage:hover .sd-nav { opacity: 1; transform: translate(0, -50%); }
+}
+
+.sd-thumb {
+  border: 2px solid transparent;
+  opacity: 0.6;
+  transition: transform 0.3s, opacity 0.3s, border-color 0.3s;
+}
+.sd-thumb:hover { transform: translateY(-3px); opacity: 1; }
+.sd-thumb.is-active { border-color: #173e2d; opacity: 1; transform: scale(1.04); }
+.sd-thumbs { scrollbar-width: none; }
+.sd-thumbs::-webkit-scrollbar { display: none; }
+
+/* ---------- Ambient ---------- */
+.sd-blob { animation: sd-float 14s ease-in-out infinite alternate; }
+.sd-blob-2 { animation-duration: 18s; animation-delay: -6s; }
+@keyframes sd-float {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(40px, 30px, 0) scale(1.15); }
+}
+
+/* ---------- Heart ---------- */
+.sd-heart.is-on, .sd-heart-lg.is-on {
+  background: #f43f5e; border-color: #f43f5e; color: #fff;
+  animation: sd-beat 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes sd-beat { 0% { transform: scale(1); } 35% { transform: scale(1.35); } 100% { transform: scale(1); } }
+
+/* ---------- Live dots / swaps / stars ---------- */
+.sd-live { position: relative; }
+.sd-live::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: inherit; animation: sd-ping 2s ease-out infinite;
+}
+@keyframes sd-ping { 0% { transform: scale(1); opacity: 0.7; } 100% { transform: scale(3); opacity: 0; } }
+
+.sd-swap { display: inline-block; animation: sd-swap 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+div.sd-swap { display: block; }
+@keyframes sd-swap { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.sd-stars { width: 0; animation: sd-fill 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.8s forwards; }
+@keyframes sd-fill { to { width: var(--w); } }
+
+/* ---------- Sizes ---------- */
+:host ::ng-deep .sd-size {
+  opacity: 0;
+  animation: sd-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation-delay: calc(var(--d, 0) * 50ms + 600ms);
+}
+:host ::ng-deep .sd-size[aria-pressed='true'] { animation: sd-select 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+@keyframes sd-select { from { transform: scale(0.88); } to { transform: scale(1); } }
+
+.sd-shake { animation: sd-shake 0.5s; }
+@keyframes sd-shake {
+  20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); }
+}
+
+/* ---------- CTA ---------- */
+.sd-cta { overflow: visible; isolation: isolate; }
+.sd-cta::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.25) 50%, transparent 70%);
+  background-size: 250% 100%; background-position: 150% 0;
+}
+.sd-cta:not(:disabled)::before { animation: sd-shine 3.5s ease-in-out 1.5s infinite; }
+@keyframes sd-shine { 0%, 55% { background-position: 150% 0; } 100% { background-position: -50% 0; } }
+.sd-cta:not(:disabled):hover { background: #0f5a3b; }
+.sd-cta.is-done { background: #059669; }
+.sd-check { animation: sd-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+.sd-burst {
+  position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px;
+  border-radius: 999px; background: #fbbf24; pointer-events: none;
+  animation: sd-burst 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.sd-burst:nth-child(even) { background: #34d399; }
+@keyframes sd-burst {
+  from { transform: rotate(var(--a)) translateX(10px); opacity: 1; }
+  to   { transform: rotate(var(--a)) translateX(64px) scale(0.3); opacity: 0; }
+}
+
+/* ---------- Benefits / tabs ---------- */
+.sd-benefit { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s; }
+.sd-benefit:hover { transform: translateY(-4px); background: #dcebdc; }
+.sd-benefit:hover i { animation: sd-beat 0.5s; }
+
+.sd-ink { transition: transform 0.45s cubic-bezier(0.34, 1.3, 0.64, 1); }
+
+/* ---------- Bars ---------- */
+.sd-top { transform: translateY(-100%); transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.sd-top.is-visible { transform: none; }
+
+.sd-bar { animation: sd-bar-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.8s both; }
+@keyframes sd-bar-in { from { transform: translateY(110%); } to { transform: none; } }
+
+/* ---------- Skeleton ---------- */
+.sd-skel {
+  background: linear-gradient(100deg, #e4eadf 30%, #f1f5ee 50%, #e4eadf 70%);
+  background-size: 200% 100%;
+  animation: sd-shimmer 1.4s linear infinite;
+}
+@keyframes sd-shimmer { to { background-position: -200% 0; } }
+
+/* ---------- Focus & motion ---------- */
+button:focus-visible, a:focus-visible { outline: 2px solid #059669; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .sd-rise, .sd-pop, .sd-size { opacity: 1; }
+  .sd-stage { transform: none; }
+}

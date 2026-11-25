@@ -1,0 +1,85 @@
+<!-- Shared SVG path used by the circular text in every slide -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><path id="ringPath" d="M100,100 m-82,0 a82,82 0 1,1 164,0 a82,82 0 1,1 -164,0"/></defs>
+</svg>
+
+<section class="promo-section">
+  <swiper-container
+    class="hero-swiper"
+    effect="fade"
+    rewind="true"
+    speed="1000"
+    navigation="true"
+    pagination="true"
+    pagination-clickable="true"
+    autoplay-delay="6000"
+    autoplay-disable-on-interaction="false"
+    autoplay-pause-on-mouse-enter="true"
+    (pointermove)="onMove($event)"
+    (pointerleave)="onLeave($event)"
+  >
+    @for (slide of slides; track slide.title) {
+      <swiper-slide>
+        <div class="hero-banner">
+
+          <!-- Background -->
+          <img class="hero-bg" [src]="slide.image" alt="" />
+          <div class="hero-overlay" aria-hidden="true"></div>
+          <div class="hero-glow hero-glow-one" aria-hidden="true"></div>
+          <div class="hero-glow hero-glow-two" aria-hidden="true"></div>
+          <div class="floating-shape shape-one" aria-hidden="true"></div>
+          <div class="floating-shape shape-two" aria-hidden="true"></div>
+          <div class="floating-shape shape-three" aria-hidden="true"></div>
+
+          <!-- Content -->
+          <div class="hero-content">
+            <span class="hero-badge"><span class="badge-dot"></span>{{ slide.badge }}</span>
+
+            <h2 class="hero-title">{{ slide.title }} <span>{{ slide.highlight }}</span></h2>
+
+            <p class="hero-description">{{ slide.description }}</p>
+
+            <div class="hero-actions">
+              <a [routerLink]="slide.link" class="hero-btn">
+                <span>{{ slide.cta }}</span>
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+              </a>
+              <div class="offer-info">
+                <span class="offer-number">{{ slide.offer }}</span>
+                <div><strong>OFF</strong><small>{{ slide.offerNote }}</small></div>
+              </div>
+            </div>
+
+            <div class="hero-footer">
+              @for (item of features; track item.label) {
+                <span><i class="fa-solid" [class]="item.icon" aria-hidden="true"></i>{{ item.label }}</span>
+              }
+            </div>
+          </div>
+
+          <!-- Visual -->
+          <div class="hero-visual" aria-hidden="true">
+            <div class="layer orbit" style="--d:-8"></div>
+
+            <div class="layer" style="--d:14">
+              <div class="hero-circle">
+                <svg class="ring-text" viewBox="0 0 200 200">
+                  <text><textPath href="#ringPath" textLength="505" lengthAdjust="spacing">FRESH • {{ slide.offer }} OFF • FIRST ORDER • FAST DELIVERY •</textPath></text>
+                </svg>
+                <div class="circle-inner"><span>FRESH</span><strong>{{ slide.offer }}</strong><small>DISCOUNT</small></div>
+              </div>
+            </div>
+
+            @for (chip of chips; track chip.label; let i = $index) {
+              <div class="layer chip" [class]="'chip-' + (i + 1)" [style.--d]="chip.depth">
+                <div class="chip-body"><i class="fa-solid" [class]="chip.icon"></i>{{ chip.label }}</div>
+              </div>
+            }
+          </div>
+
+          <div class="hero-bottom-line" aria-hidden="true"></div>
+        </div>
+      </swiper-slide>
+    }
+  </swiper-container>
+</section>

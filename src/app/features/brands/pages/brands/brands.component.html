@@ -1,0 +1,311 @@
+<!-- شريط تقدم السكرول -->
+<div class="pointer-events-none fixed inset-x-0 top-0 z-[60] h-1">
+  <div
+    class="h-full bg-linear-to-r from-emerald-400 via-teal-400 to-lime-400 shadow-[0_0_12px_rgba(52,211,153,0.8)] transition-[width] duration-150"
+    [style.width.%]="scrollPct()"
+  ></div>
+</div>
+
+<button
+  type="button"
+  (click)="scrollTop()"
+  aria-label="Back to top"
+  class="fixed bottom-6 end-6 z-50 grid size-12 cursor-pointer place-items-center rounded-full bg-slate-950 text-white shadow-2xl shadow-emerald-900/30 transition-all duration-500 hover:bg-emerald-500 hover:text-slate-950 active:scale-90"
+  [class]="showTop() ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-6 opacity-0'"
+>
+  <i class="fa-solid fa-arrow-up"></i>
+</button>
+
+<section class="relative overflow-x-clip bg-linear-to-b from-gray-50 via-white to-gray-50">
+  <div class="blob pointer-events-none absolute -start-32 top-20 size-96 rounded-full bg-emerald-300/20 blur-3xl"></div>
+  <div class="blob pointer-events-none absolute -end-32 top-[55rem] size-96 rounded-full bg-teal-300/20 blur-3xl" style="--d: -5s"></div>
+
+  <div class="relative mx-auto max-w-7xl space-y-16 px-4 py-8 sm:px-6 lg:px-8">
+
+    <!-- Breadcrumb -->
+    <nav
+      class="fade-up inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white/80 px-4 py-2 text-xs font-semibold text-slate-500 shadow-sm backdrop-blur"
+      aria-label="Breadcrumb"
+    >
+      <a routerLink="/home" class="transition-colors hover:text-emerald-600"><i class="fa-solid fa-house text-[10px]"></i> Home</a>
+      <i class="fa-solid fa-chevron-right text-[9px] text-slate-300 rtl:rotate-180"></i>
+      <span class="text-slate-900">Brands</span>
+    </nav>
+
+    <!-- ==================== HERO ==================== -->
+    <div>
+      <div
+        class="hero fade-up relative isolate overflow-hidden rounded-[2.5rem] bg-slate-950 text-white shadow-2xl shadow-emerald-900/30"
+        (mousemove)="onHeroMove($event)"
+        (mouseleave)="onHeroLeave($event)"
+      >
+        <div class="blob absolute -end-24 -top-28 -z-20 size-[28rem] rounded-full bg-emerald-500/35 mix-blend-screen blur-3xl"></div>
+        <div class="blob absolute -bottom-32 -start-24 -z-20 size-[26rem] rounded-full bg-teal-400/30 mix-blend-screen blur-3xl" style="--d: -4s"></div>
+        <div class="blob absolute start-1/3 top-1/4 -z-20 size-72 rounded-full bg-lime-400/15 mix-blend-screen blur-3xl" style="--d: -8s"></div>
+        <div class="spotlight pointer-events-none absolute inset-0 -z-10"></div>
+        <div
+          class="absolute inset-0 -z-10 bg-[linear-gradient(to_right,#ffffff0a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0a_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(ellipse_at_center,#000_30%,transparent_75%)]"
+        ></div>
+
+        @for (i of particles; track i) {
+          <span
+            class="particle -z-10"
+            [style.left.%]="(i * 37) % 97"
+            [style.animation-delay.s]="-(i * 0.9)"
+            [style.animation-duration.s]="7 + (i % 5) * 2"
+            [style.--s.px]="3 + (i % 4) * 2"
+          ></span>
+        }
+
+        <div class="ghost-text pointer-events-none absolute inset-x-0 -bottom-6 -z-10 select-none text-center text-[5rem] font-black uppercase leading-none sm:text-[9rem] lg:text-[13rem]" aria-hidden="true">
+          Brands
+        </div>
+
+        <div class="relative px-6 pb-24 pt-14 text-center sm:px-12 lg:px-16 lg:pb-28 lg:pt-20">
+          <span class="fade-up inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-bold text-emerald-300 backdrop-blur-md">
+            <span class="pulse-ring size-2 rounded-full bg-emerald-400"></span>
+            Trusted partners
+          </span>
+
+          <h1 class="fade-up mt-6 text-5xl font-black leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl" style="animation-delay: 100ms">
+            <span class="block text-white/80">Shop by</span>
+            <span class="shimmer-text block bg-linear-to-r from-emerald-300 via-teal-200 to-lime-300 bg-clip-text text-transparent">
+              Top Brands
+            </span>
+          </h1>
+
+          <p class="fade-up mx-auto mt-5 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base" style="animation-delay: 200ms">
+            Discover original products from the brands you trust, all in one place.
+          </p>
+
+          <div class="fade-up mt-7 flex flex-wrap justify-center gap-3" style="animation-delay: 300ms">
+            @for (c of heroChips; track c.label) {
+              <div class="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs font-bold backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:bg-white/10">
+                <i class="fa-solid text-emerald-400" [class]="c.icon"></i>
+                {{ c.label }}
+              </div>
+            }
+          </div>
+
+          <button
+            type="button"
+            (click)="goToGrid()"
+            class="shine group fade-up mt-9 inline-flex cursor-pointer items-center gap-2.5 rounded-full bg-emerald-500 px-8 py-4 text-sm font-extrabold text-slate-950 shadow-xl shadow-emerald-500/30 transition-all duration-300 hover:scale-105 hover:bg-emerald-400 active:scale-95"
+            style="animation-delay: 400ms"
+          >
+            Browse all brands
+            <i class="fa-solid fa-arrow-down text-xs transition-transform duration-300 group-hover:translate-y-1"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- إحصائيات متداخلة مع الـ hero -->
+      <div appReveal class="relative z-10 -mt-14 px-3 sm:px-10">
+        <div class="grid grid-cols-2 gap-3 rounded-[2rem] border border-white/70 bg-white/80 p-3 shadow-2xl shadow-slate-900/10 backdrop-blur-xl sm:gap-4 sm:p-4">
+          <div class="group flex items-center gap-3 rounded-2xl bg-slate-50/80 p-3 transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-lg sm:gap-4 sm:p-4">
+            <div class="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-lg text-emerald-600 transition-transform duration-500 group-hover:rotate-12 group-hover:scale-110 sm:size-12">
+              <i class="fa-solid fa-store"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xl font-black tabular-nums text-slate-900 sm:text-2xl">{{ shownCount() }}</div>
+              <div class="truncate text-[11px] font-bold uppercase tracking-wider text-slate-400">Brands</div>
+            </div>
+          </div>
+          <div class="group flex items-center gap-3 rounded-2xl bg-slate-50/80 p-3 transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-lg sm:gap-4 sm:p-4">
+            <div class="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-sky-100 text-lg text-sky-600 transition-transform duration-500 group-hover:rotate-12 group-hover:scale-110 sm:size-12">
+              <i class="fa-solid fa-font"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xl font-black tabular-nums text-slate-900 sm:text-2xl">{{ letters().length }}</div>
+              <div class="truncate text-[11px] font-bold uppercase tracking-wider text-slate-400">Letters</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== شريطين لوجوهات ==================== -->
+    @if (allBrands().length > 3) {
+      <div dir="ltr" class="m-viewport space-y-4 py-2" aria-hidden="true">
+        <div class="m-track">
+          @for (g of [0, 1]; track g) {
+            <div class="m-group">
+              @for (b of rowA(); track $index) {
+                <div class="logo-chip">
+                  <img [src]="b.image" [alt]="b.name" loading="lazy" class="max-h-full max-w-full object-contain" />
+                </div>
+              }
+            </div>
+          }
+        </div>
+        <div class="m-track rev">
+          @for (g of [0, 1]; track g) {
+            <div class="m-group">
+              @for (b of rowB(); track $index) {
+                <div class="logo-chip">
+                  <img [src]="b.image" [alt]="b.name" loading="lazy" class="max-h-full max-w-full object-contain" />
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- ==================== GRID ==================== -->
+    <div id="grid" class="scroll-mt-6">
+      <div appReveal>
+        <span class="text-xs font-extrabold uppercase tracking-[0.2em] text-emerald-600">All brands</span>
+        <h2 class="mt-1 text-3xl font-black tracking-tight text-slate-900 sm:text-5xl">
+          Explore
+          <span class="bg-linear-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">Every Brand</span>
+        </h2>
+      </div>
+
+      <!-- شريط التحكم الثابت -->
+      <div class="sticky top-20 z-30 mt-8 rounded-3xl border border-white/70 bg-white/75 p-3 shadow-xl shadow-slate-900/5 backdrop-blur-xl">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-sm text-slate-400"></i>
+            <input
+              type="search"
+              [value]="query()"
+              (input)="onSearch($event)"
+              placeholder="Search brands..."
+              class="w-full rounded-full border border-gray-200 bg-white py-3 ps-11 pe-4 text-sm font-medium text-slate-800 outline-none transition-all duration-300 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15"
+            />
+          </div>
+
+          <button
+            type="button"
+            (click)="sort.set(sort() === 'asc' ? 'desc' : 'asc')"
+            class="flex shrink-0 cursor-pointer items-center justify-center gap-2.5 rounded-full border border-gray-200 bg-white px-5 py-3 text-xs font-bold text-slate-600 transition-all duration-300 hover:border-emerald-400 hover:text-emerald-600 active:scale-95"
+          >
+            <i class="fa-solid" [class]="sort() === 'asc' ? 'fa-arrow-down-a-z' : 'fa-arrow-down-z-a'"></i>
+            {{ sort() === 'asc' ? 'A → Z' : 'Z → A' }}
+          </button>
+        </div>
+
+        <!-- الحروف -->
+        @if (letters().length) {
+          <div class="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto pb-1">
+            <button
+              type="button"
+              (click)="letter.set('')"
+              class="grid h-9 shrink-0 cursor-pointer place-items-center rounded-full px-4 text-xs font-extrabold transition-all duration-300 active:scale-90"
+              [class]="!letter() ? 'bg-linear-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/30' : 'border border-gray-200 bg-white text-slate-600 hover:border-emerald-400 hover:text-emerald-600'"
+            >
+              All
+            </button>
+            @for (l of letters(); track l) {
+              <button
+                type="button"
+                (click)="pickLetter(l)"
+                class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-xs font-extrabold transition-all duration-300 active:scale-90"
+                [class]="letter() === l ? 'bg-linear-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/30' : 'border border-gray-200 bg-white text-slate-600 hover:border-emerald-400 hover:text-emerald-600'"
+              >
+                {{ l }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      @if (!loading() && !failed()) {
+        <p class="mt-5 text-xs font-semibold text-slate-400">
+          Showing <span class="font-black text-slate-700">{{ visible().length }}</span> of {{ allBrands().length }} brands
+        </p>
+      }
+
+      <div class="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4 xl:grid-cols-5">
+        @if (loading()) {
+          @for (i of skeletons; track $index) {
+            <div class="animate-pulse rounded-3xl border border-gray-100 bg-white p-4">
+              <div class="aspect-[4/3] rounded-2xl bg-slate-200"></div>
+              <div class="mt-4 h-4 w-3/5 rounded-full bg-slate-200"></div>
+            </div>
+          }
+        } @else if (failed()) {
+          <div class="col-span-full flex flex-col items-center gap-3 rounded-3xl border border-dashed border-rose-200 bg-white/60 py-20 text-center">
+            <div class="grid size-16 place-items-center rounded-full bg-rose-50 text-2xl text-rose-500">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-800">Couldn't load brands</h3>
+            <button
+              type="button"
+              (click)="getAllBrand()"
+              class="mt-1 cursor-pointer rounded-full bg-slate-950 px-6 py-2.5 text-xs font-bold text-white transition-all hover:bg-emerald-600 active:scale-95"
+            >
+              Try again
+            </button>
+          </div>
+        } @else {
+          @for (b of visible(); track b._id; let i = $index) {
+            <div appReveal [style.--d.ms]="(i % 5) * 70">
+              <a
+                [routerLink]="['/brand', b._id]"
+                (mousemove)="onCardMove($event)"
+                (mouseleave)="onCardLeave($event)"
+                class="brand-card group relative isolate block overflow-hidden rounded-3xl border border-gray-100 bg-white p-4 shadow-sm outline-none hover:-translate-y-2 hover:border-emerald-200 hover:shadow-2xl hover:shadow-emerald-500/20 focus-visible:ring-4 focus-visible:ring-emerald-500/40"
+              >
+                <span class="absolute start-5 top-4 z-10 text-3xl font-black text-slate-200 transition-colors duration-500 group-hover:text-emerald-300">
+                  {{ i + 1 < 10 ? '0' + (i + 1) : i + 1 }}
+                </span>
+
+                <div class="grid aspect-[4/3] place-items-center overflow-hidden rounded-2xl bg-slate-50 p-6">
+                  <img
+                    [src]="b.image"
+                    [alt]="b.name"
+                    loading="lazy"
+                    class="max-h-full max-w-full object-contain transition-transform duration-700 ease-out group-hover:scale-110"
+                  />
+                </div>
+
+                <div class="mt-4 flex items-center justify-between gap-3 px-1">
+                  <h3 class="truncate text-sm font-extrabold text-slate-800 transition-colors group-hover:text-emerald-700 sm:text-base">
+                    {{ b.name }}
+                  </h3>
+                  <span class="grid size-9 shrink-0 place-items-center rounded-full bg-slate-100 text-xs text-slate-500 transition-all duration-500 group-hover:bg-emerald-500 group-hover:text-slate-950">
+                    <i class="fa-solid fa-arrow-right transition-transform duration-500 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"></i>
+                  </span>
+                </div>
+              </a>
+            </div>
+          } @empty {
+            <div class="col-span-full flex flex-col items-center gap-3 rounded-3xl border border-dashed border-gray-200 bg-white/60 py-20 text-center">
+              <div class="grid size-16 place-items-center rounded-full bg-emerald-50 text-2xl text-emerald-500">
+                <i class="fa-solid fa-store-slash"></i>
+              </div>
+              <h3 class="text-lg font-extrabold text-slate-800">No brands found</h3>
+              <p class="max-w-xs text-sm text-slate-500">Try a different search word or letter.</p>
+              <button
+                type="button"
+                (click)="resetFilters()"
+                class="mt-1 cursor-pointer rounded-full bg-slate-950 px-6 py-2.5 text-xs font-bold text-white transition-all hover:bg-emerald-600 active:scale-95"
+              >
+                Reset filters
+              </button>
+            </div>
+          }
+        }
+      </div>
+    </div>
+
+    <!-- ==================== CTA ==================== -->
+    <div appReveal class="relative isolate overflow-hidden rounded-[2.5rem] bg-linear-to-br from-emerald-500 via-emerald-600 to-teal-700 px-8 py-16 text-center text-white shadow-2xl shadow-emerald-600/30 sm:px-16">
+      <div class="blob absolute -end-16 -top-16 -z-10 size-72 rounded-full bg-white/15 blur-2xl"></div>
+      <div class="blob absolute -bottom-20 -start-12 -z-10 size-64 rounded-full bg-black/10 blur-2xl" style="--d: -4s"></div>
+      <h2 class="text-3xl font-black tracking-tight sm:text-5xl">Found your favorite brand?</h2>
+      <p class="mx-auto mt-3 max-w-lg text-sm text-white/85 sm:text-base">
+        Browse all products and enjoy fast delivery on every order.
+      </p>
+      <a
+        routerLink="/shop"
+        class="shine group mt-8 inline-flex items-center gap-2.5 rounded-full bg-white px-9 py-4 text-sm font-extrabold text-emerald-700 shadow-xl transition-all duration-300 hover:scale-105 active:scale-95"
+      >
+        Start Shopping
+        <i class="fa-solid fa-arrow-right text-xs transition-transform duration-300 group-hover:translate-x-1.5 rtl:rotate-180 rtl:group-hover:-translate-x-1.5"></i>
+      </a>
+    </div>
+  </div>
+</section>

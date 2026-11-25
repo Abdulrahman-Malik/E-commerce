@@ -1,0 +1,346 @@
+@if (product().title) {
+  <section class="sd-page relative min-h-screen overflow-x-clip text-[#14231b]">
+
+    <!-- Ambient mesh -->
+    <div class="pointer-events-none absolute inset-x-0 top-0 h-[640px] overflow-hidden" aria-hidden="true">
+      <div class="sd-blob absolute -left-32 -top-32 size-[320px] rounded-full bg-emerald-200/60 blur-[110px] sm:size-[540px]"></div>
+      <div class="sd-blob sd-blob-2 absolute -right-24 top-16 size-[260px] rounded-full bg-amber-200/60 blur-[110px] sm:size-[420px]"></div>
+    </div>
+
+    <!-- Desktop sticky mini bar -->
+    <div class="sd-top fixed inset-x-0 top-0 z-50 hidden border-b border-black/5 bg-white/85 backdrop-blur-xl md:block" [class.is-visible]="showStickyBar()">
+      <div class="mx-auto flex max-w-[1440px] items-center gap-4 px-6 py-2.5 lg:px-10 xl:px-14">
+        <img [src]="allImages()[0]" [alt]="product().title" class="size-11 rounded-xl object-cover" />
+        <div class="min-w-0 flex-1">
+          <p class="truncate text-sm font-extrabold">{{ product().title }}</p>
+          <p class="text-xs text-gray-500">{{ product().priceAfterDiscount || product().price }} EGP</p>
+        </div>
+        <button type="button" (click)="addToCart()" [disabled]="!canAddToCart() || isAddingToCart()"
+          class="cursor-pointer rounded-xl bg-[#173e2d] px-5 py-2.5 text-xs font-extrabold text-white transition hover:bg-emerald-800 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50">
+          {{ justAdded() ? 'Added' : cartLabel() }}
+        </button>
+      </div>
+    </div>
+
+    <div class="relative mx-auto max-w-[1440px] px-4 pb-32 pt-5 sm:px-6 sm:pt-8 lg:px-10 lg:pb-24 xl:px-14">
+
+      <!-- Breadcrumb + share -->
+      <div class="sd-rise mb-5 flex items-center justify-between gap-3 sm:mb-8" style="--d:0">
+        <nav class="flex min-w-0 items-center gap-2 text-xs font-semibold text-gray-400" aria-label="Breadcrumb">
+          <a routerLink="/home" class="transition hover:text-emerald-700">Home</a>
+          <i class="fa-solid fa-chevron-right text-[8px]"></i>
+          <a routerLink="/shop" class="transition hover:text-emerald-700">Collection</a>
+          <i class="fa-solid fa-chevron-right text-[8px]"></i>
+          <span class="max-w-[110px] truncate text-emerald-800 sm:max-w-[280px]">{{ product().title }}</span>
+        </nav>
+
+        <button type="button" (click)="share()" aria-label="Share product"
+          class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-gray-600 shadow-sm ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:text-emerald-700 active:scale-90">
+          <i class="fa-solid fa-arrow-up-from-bracket text-xs"></i>
+        </button>
+      </div>
+
+      <div class="grid items-start gap-7 md:grid-cols-2 md:gap-8 lg:grid-cols-12 lg:gap-12 xl:gap-16">
+
+        <!-- ================= GALLERY ================= -->
+        <div class="md:sticky md:top-20 lg:col-span-7">
+          <div class="flex flex-col gap-3 lg:flex-row lg:gap-4">
+
+            <div class="sd-tilt-wrap lg:order-2 lg:flex-1">
+              <div
+                (touchstart)="onTouchStart($event)"
+                (touchend)="onTouchEnd($event)"
+                (mousemove)="onMouseMove($event)"
+                (mouseleave)="onMouseLeave()"
+                class="sd-stage group relative isolate -mx-4 aspect-[4/5] overflow-hidden rounded-b-[2rem] bg-[#dfe7da] sm:mx-0 sm:rounded-[2rem] lg:aspect-[1/1.05]"
+                [style.--rx]="tilt().rx"
+                [style.--ry]="tilt().ry"
+                [style.--gx]="tilt().gx"
+                [style.--gy]="tilt().gy"
+              >
+                <!-- Crossfade stack -->
+                @for (img of allImages(); track img; let i = $index) {
+                  <img
+                    [src]="img"
+                    [alt]="product().title"
+                    class="sd-slide absolute inset-0 size-full object-cover"
+                    [class.is-active]="activeIndex() === i"
+                    [attr.aria-hidden]="activeIndex() !== i"
+                  />
+                }
+
+                <div class="sd-glare pointer-events-none absolute inset-0 z-10"></div>
+                <div class="pointer-events-none absolute inset-x-0 top-0 z-10 h-32 bg-gradient-to-b from-black/40 to-transparent"></div>
+                <div class="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-32 bg-gradient-to-t from-black/45 to-transparent"></div>
+
+                <!-- Story bars -->
+                @if (allImages().length > 1) {
+                  <div class="absolute inset-x-4 top-3 z-20 flex gap-1.5 sm:inset-x-5">
+                    @for (img of allImages(); track img; let i = $index) {
+                      <button type="button" (click)="changeImage(img); $event.stopPropagation()" [attr.aria-label]="'Image ' + (i + 1)"
+                        class="h-6 flex-1 cursor-pointer">
+                        <span class="block h-[3px] overflow-hidden rounded-full bg-white/35">
+                          <span class="sd-bar-fill block h-full rounded-full bg-white" [class.is-on]="i <= activeIndex()"></span>
+                        </span>
+                      </button>
+                    }
+                  </div>
+                }
+
+                <!-- Badges -->
+                <div class="absolute inset-x-4 top-11 z-20 flex items-start justify-between sm:inset-x-5">
+                  <div class="flex flex-col items-start gap-2">
+                    @if (discountPercent() > 0) {
+                      <span class="sd-pop rounded-full bg-white px-3 py-1.5 text-[11px] font-extrabold text-[#173e2d] shadow-xl" style="--d:6">
+                        -{{ discountPercent() }}% OFF
+                      </span>
+                    }
+                    <span class="sd-pop flex items-center gap-2 rounded-full border border-white/30 bg-black/30 px-3 py-1.5 text-[11px] font-bold text-white backdrop-blur-xl" style="--d:7">
+                      <span class="sd-live size-1.5 rounded-full" [class]="isInStock() ? 'bg-emerald-400' : 'bg-rose-400'"></span>
+                      {{ isInStock() ? 'Ready to ship' : 'Out of stock' }}
+                    </span>
+                  </div>
+
+                  <button type="button" (click)="toggleWishlist(); $event.stopPropagation()" [attr.aria-pressed]="isWishlisted()" aria-label="Toggle wishlist"
+                    class="sd-heart grid size-10 cursor-pointer place-items-center rounded-full border border-white/30 bg-black/30 text-white backdrop-blur-xl transition-all duration-300 hover:scale-110 sm:size-11"
+                    [class.is-on]="isWishlisted()">
+                    <i [class]="isWishlisted() ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
+                  </button>
+                </div>
+
+                @if (allImages().length > 1) {
+                  <button type="button" (click)="previousImage(); $event.stopPropagation()" aria-label="Previous image"
+                    class="sd-nav sd-nav-l absolute left-3 top-1/2 z-20 grid size-10 cursor-pointer place-items-center rounded-full border border-white/30 bg-black/30 text-white backdrop-blur-xl transition hover:bg-white hover:text-[#173e2d] sm:size-11">
+                    <i class="fa-solid fa-chevron-left text-xs"></i>
+                  </button>
+                  <button type="button" (click)="nextImage(); $event.stopPropagation()" aria-label="Next image"
+                    class="sd-nav sd-nav-r absolute right-3 top-1/2 z-20 grid size-10 cursor-pointer place-items-center rounded-full border border-white/30 bg-black/30 text-white backdrop-blur-xl transition hover:bg-white hover:text-[#173e2d] sm:size-11">
+                    <i class="fa-solid fa-chevron-right text-xs"></i>
+                  </button>
+                }
+              </div>
+            </div>
+
+            <!-- Thumbnails -->
+            @if (allImages().length > 1) {
+              <div class="sd-thumbs flex gap-2.5 overflow-x-auto pb-1 lg:order-1 lg:max-h-[640px] lg:w-20 lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden lg:pb-0 xl:w-24">
+                @for (img of allImages(); track img; let i = $index) {
+                  <button type="button" (click)="changeImage(img)" [attr.aria-label]="'Show image ' + (i + 1)"
+                    class="sd-thumb sd-pop relative size-16 shrink-0 cursor-pointer overflow-hidden rounded-2xl bg-white sm:size-20 lg:size-auto lg:aspect-square"
+                    [style.--d]="i + 3" [class.is-active]="activeIndex() === i">
+                    <img [src]="img" [alt]="product().title" class="size-full object-cover" />
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- ================= PURCHASE PANEL ================= -->
+        <div class="lg:col-span-5">
+
+          <span class="sd-rise inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-white px-3.5 py-1.5 text-xs font-bold text-emerald-800" style="--d:1">
+            <i class="fa-solid fa-leaf text-[10px]"></i>{{ product().category?.name }}
+          </span>
+
+          <h1 class="sd-rise sd-display mt-4 text-[2.1rem] leading-[1.05] sm:text-4xl xl:text-[3.25rem]" style="--d:2">
+            {{ product().title }}
+          </h1>
+
+          <div class="sd-rise mt-4 flex flex-wrap items-center gap-x-4 gap-y-2" style="--d:3">
+            @if (product().brand?.name) {
+              <p class="text-sm font-semibold text-gray-400">by <span class="text-emerald-800">{{ product().brand?.name }}</span></p>
+            }
+            <div class="flex items-center gap-2 rounded-full bg-white px-3 py-1.5 shadow-sm ring-1 ring-black/5">
+              <span class="relative inline-block text-[11px] leading-none tracking-[2px] text-gray-200" aria-hidden="true">
+                <span>★★★★★</span>
+                <span class="sd-stars absolute inset-y-0 left-0 overflow-hidden whitespace-nowrap text-amber-400" [style.--w]="ratingPercent() + '%'">★★★★★</span>
+              </span>
+              <span class="text-xs font-extrabold">{{ product().ratingsAverage }}</span>
+              <span class="text-[11px] text-gray-400">({{ product().ratingsQuantity }})</span>
+            </div>
+          </div>
+
+          <!-- Price -->
+          <div class="sd-rise mt-6 flex flex-wrap items-end gap-x-4 gap-y-2 border-y border-gray-200/80 py-5" style="--d:4">
+            <div class="flex items-baseline gap-2">
+              @for (p of [product().priceAfterDiscount || product().price]; track p) {
+                <span class="sd-swap sd-display text-4xl sm:text-5xl">{{ p }}</span>
+              }
+              <span class="text-sm font-extrabold text-emerald-700">EGP</span>
+            </div>
+            @if (product().priceAfterDiscount) {
+              <span class="pb-1 text-sm font-bold text-gray-400 line-through">{{ product().price }} EGP</span>
+              <span class="mb-1 rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-extrabold text-emerald-800">Save {{ discountPercent() }}%</span>
+            }
+          </div>
+
+          <!-- Sizes -->
+          @if (showSizes()) {
+            <div class="sd-rise mt-6" style="--d:5">
+              <div class="mb-3 flex items-center justify-between">
+                <p class="text-sm font-extrabold">Size</p>
+                <span class="text-xs font-semibold text-gray-400">{{ selectedSize() ? 'Selected: ' + selectedSize() : 'Pick one' }}</span>
+              </div>
+
+              <div class="grid grid-cols-4 gap-2 sm:grid-cols-5 sm:gap-2.5 xl:grid-cols-6" [class.sd-shake]="shakeSizes()">
+                @for (size of sizes(); track size.label; let i = $index) {
+                  <button type="button" (click)="selectSize(size)" [disabled]="size.stock === 0"
+                    [attr.aria-pressed]="selectedSize() === size.label" [class]="sizeButtonClass(size)" [style.--d]="i">
+                    {{ size.label }}
+                    @if (size.stock > 0 && size.stock <= lowStockLimit) {
+                      <span class="sd-live absolute right-1.5 top-1.5 size-2 rounded-full bg-amber-400"></span>
+                    }
+                  </button>
+                }
+              </div>
+
+              <div class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[11px] font-semibold text-gray-400">
+                <span class="flex items-center gap-1.5"><span class="size-2 rounded-full bg-emerald-500"></span>Available</span>
+                <span class="flex items-center gap-1.5"><span class="size-2 rounded-full bg-amber-400"></span>Low stock</span>
+                <span class="flex items-center gap-1.5"><span class="size-2 rounded-full bg-gray-300"></span>Sold out</span>
+              </div>
+            </div>
+          }
+
+          <!-- Stock -->
+          <div class="sd-rise mt-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3.5 shadow-sm ring-1 ring-black/5" style="--d:6">
+            <div class="flex items-center gap-2.5">
+              <span class="sd-live size-2.5 rounded-full" [class]="stockDotClass()"></span>
+              @for (m of [stockMessage()]; track m) {
+                <span class="sd-swap text-xs font-bold text-gray-700">{{ m }}</span>
+              }
+            </div>
+            <span class="text-[11px] font-semibold text-gray-400">Total: {{ product().quantity }} units</span>
+          </div>
+
+          <!-- Desktop actions -->
+          <div #cta class="sd-rise mt-6 hidden gap-3 md:flex" style="--d:7">
+            <button type="button" (click)="addToCart()" [disabled]="!canAddToCart() || isAddingToCart()"
+              class="sd-cta group relative flex min-h-14 flex-1 cursor-pointer items-center justify-center gap-3 rounded-2xl bg-[#173e2d] px-6 text-sm font-extrabold text-white shadow-xl shadow-emerald-950/25 transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+              [class.is-done]="justAdded()">
+              @if (justAdded()) {
+                @for (n of burst; track n) { <span class="sd-burst" [style.--a]="n * 45 + 'deg'"></span> }
+              }
+              @if (isAddingToCart()) {
+                <i class="fa-solid fa-spinner fa-spin text-base"></i><span>Adding...</span>
+              } @else if (justAdded()) {
+                <i class="sd-check fa-solid fa-check text-base"></i><span>Added to cart</span>
+              } @else {
+                <i class="fa-solid fa-bag-shopping text-base transition-transform group-hover:-rotate-12"></i>
+                <span>{{ cartLabel() }}</span>
+                <i class="fa-solid fa-arrow-right text-xs transition-transform group-hover:translate-x-1.5"></i>
+              }
+            </button>
+
+            <button type="button" (click)="toggleWishlist()" [attr.aria-pressed]="isWishlisted()" aria-label="Toggle wishlist"
+              class="sd-heart-lg grid size-14 cursor-pointer place-items-center rounded-2xl border border-gray-200 bg-white text-gray-700 transition-all duration-300 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-500 active:scale-95"
+              [class.is-on]="isWishlisted()">
+              <i class="text-xl" [class]="isWishlisted() ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
+            </button>
+          </div>
+
+          <!-- Benefits -->
+          <div class="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
+            @for (item of [
+              { icon: 'fa-truck-fast', title: 'Fast delivery', text: 'Right to your door' },
+              { icon: 'fa-rotate-left', title: 'Easy returns', text: 'Within 14 days' },
+              { icon: 'fa-shield-halved', title: 'Secure pay', text: 'Protected checkout' }
+            ]; track item.title; let i = $index) {
+              <div class="sd-benefit sd-rise rounded-2xl bg-[#e9f0e8] p-3 text-center sm:p-4" [style.--d]="8 + i">
+                <i class="fa-solid text-lg text-emerald-700" [class]="item.icon"></i>
+                <p class="mt-2 text-[11px] font-extrabold sm:text-xs">{{ item.title }}</p>
+                <p class="mt-0.5 hidden text-[11px] text-gray-500 sm:block">{{ item.text }}</p>
+              </div>
+            }
+          </div>
+
+          <!-- Tabs -->
+          <div class="sd-rise mt-7" style="--d:11">
+            <div class="relative grid grid-cols-3 border-b border-gray-200" role="tablist">
+              @for (t of tabs; track t.id; let i = $index) {
+                <button type="button" role="tab" (click)="activeTab.set(t.id)" [attr.aria-selected]="activeTab() === t.id"
+                  class="cursor-pointer pb-3 text-sm font-extrabold transition-colors"
+                  [class]="activeTab() === t.id ? 'text-[#173e2d]' : 'text-gray-400 hover:text-gray-700'">
+                  {{ t.label }}
+                </button>
+              }
+              <span class="sd-ink absolute bottom-[-1px] left-0 h-[3px] w-1/3 rounded-full bg-[#173e2d]" [style.transform]="'translateX(' + tabIndex() * 100 + '%)'"></span>
+            </div>
+
+            @for (t of [activeTab()]; track t) {
+              <div class="sd-swap py-5 text-xs" role="tabpanel">
+                @switch (t) {
+                  @case ('about') {
+                    <p class="text-sm leading-7 text-gray-500">{{ product().description }}</p>
+                  }
+                  @case ('specs') {
+                    <div class="space-y-3">
+                      <div class="flex justify-between"><span class="text-gray-400">Category</span><span class="font-bold">{{ product().category?.name }}</span></div>
+                      @if (product().brand?.name) {
+                        <div class="flex justify-between"><span class="text-gray-400">Brand</span><span class="font-bold">{{ product().brand?.name }}</span></div>
+                      }
+                      <div class="flex justify-between"><span class="text-gray-400">Available sizes</span><span class="font-bold">{{ sizes().length }}</span></div>
+                      <div class="flex justify-between"><span class="text-gray-400">Customer rating</span><span class="font-bold">{{ product().ratingsAverage }} / 5</span></div>
+                    </div>
+                  }
+                  @default {
+                    <p class="text-sm leading-7 text-gray-500">Fast delivery to your door. Easy returns within 14 days of receiving your order.</p>
+                  }
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MOBILE STICKY BAR ================= -->
+    <div class="sd-bar fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white/90 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl md:hidden">
+      <div class="mx-auto flex max-w-xl items-center gap-3">
+        <div class="shrink-0">
+          <p class="text-[10px] font-bold text-gray-400">{{ selectedSize() ? 'Size ' + selectedSize() : 'Price' }}</p>
+          <p class="sd-display text-xl leading-tight">
+            {{ product().priceAfterDiscount || product().price }}
+            <span class="font-sans text-[11px] font-extrabold text-emerald-700">EGP</span>
+          </p>
+        </div>
+
+        <button type="button" (click)="addToCart()" [disabled]="!canAddToCart() || isAddingToCart()"
+          class="sd-cta relative flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#173e2d] px-4 text-sm font-extrabold text-white shadow-lg transition active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
+          [class.is-done]="justAdded()">
+          @if (justAdded()) {
+            @for (n of burst; track n) { <span class="sd-burst" [style.--a]="n * 45 + 'deg'"></span> }
+          }
+          @if (isAddingToCart()) {
+            <i class="fa-solid fa-spinner fa-spin"></i><span>Adding...</span>
+          } @else if (justAdded()) {
+            <i class="sd-check fa-solid fa-check"></i><span>Added</span>
+          } @else {
+            <i class="fa-solid fa-bag-shopping"></i><span>{{ cartLabel() }}</span>
+          }
+        </button>
+
+        <button type="button" (click)="toggleWishlist()" aria-label="Toggle wishlist"
+          class="sd-heart-lg grid size-12 shrink-0 cursor-pointer place-items-center rounded-xl border border-gray-200 bg-white text-gray-700 active:scale-95"
+          [class.is-on]="isWishlisted()">
+          <i [class]="isWishlisted() ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+} @else {
+
+  <section class="sd-page min-h-screen px-4 py-10 sm:px-6 lg:px-10">
+    <div class="mx-auto grid max-w-[1440px] gap-8 md:grid-cols-2 lg:grid-cols-12 lg:gap-12">
+      <div class="sd-skel aspect-[4/5] rounded-[2rem] lg:col-span-7 lg:aspect-[1/1.05]"></div>
+      <div class="space-y-4 lg:col-span-5">
+        <div class="sd-skel h-7 w-28 rounded-full"></div>
+        <div class="sd-skel h-14 w-4/5 rounded-2xl"></div>
+        <div class="sd-skel h-5 w-1/2 rounded-full"></div>
+        <div class="sd-skel h-20 w-2/3 rounded-2xl"></div>
+        <div class="sd-skel h-14 w-full rounded-2xl"></div>
+      </div>
+    </div>
+  </section>
+}

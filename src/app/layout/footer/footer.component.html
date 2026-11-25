@@ -1,0 +1,172 @@
+<footer class="relative isolate overflow-hidden bg-slate-950 text-slate-300">
+  <!-- خط متدرج علوي + aurora -->
+  <div class="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-emerald-500 via-teal-400 to-lime-400"></div>
+  <div class="blob pointer-events-none absolute -left-32 top-10 -z-10 size-96 rounded-full bg-emerald-500/15 blur-3xl"></div>
+  <div class="blob pointer-events-none absolute -right-32 bottom-0 -z-10 size-96 rounded-full bg-teal-400/10 blur-3xl" style="--d: -5s"></div>
+  <div
+    class="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,#ffffff06_1px,transparent_1px),linear-gradient(to_bottom,#ffffff06_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(ellipse_at_top,#000_20%,transparent_75%)]"
+  ></div>
+
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+
+    <!-- ============ Perks ============ -->
+    <ul class="grid grid-cols-2 gap-3 border-b border-white/10 py-8 lg:grid-cols-4">
+      @for (p of perks; track p.text) {
+        <li class="group flex items-center gap-3 rounded-2xl border border-white/5 bg-white/[0.03] px-4 py-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-500/30 hover:bg-white/[0.06]">
+          <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-500/15 text-emerald-400 transition-transform duration-500 group-hover:rotate-12 group-hover:scale-110">
+            <i class="fa-solid" [class]="p.icon" aria-hidden="true"></i>
+          </span>
+          <span class="text-xs font-bold text-slate-200 sm:text-sm">{{ p.text }}</span>
+        </li>
+      }
+    </ul>
+
+    <!-- ============ Main ============ -->
+    <div class="grid grid-cols-2 gap-x-6 gap-y-10 py-12 sm:grid-cols-4 lg:grid-cols-12 lg:gap-x-8 lg:py-14">
+
+      <!-- Brand + Newsletter -->
+      <div class="col-span-2 sm:col-span-4 lg:col-span-5 lg:pe-8">
+        <a routerLink="/home" class="inline-flex items-center gap-3" aria-label="FreshCart home">
+          <span class="grid size-11 place-items-center rounded-2xl bg-linear-to-br from-emerald-400 to-emerald-600 text-slate-950 shadow-lg shadow-emerald-500/30">
+            <i class="fa-solid fa-cart-shopping text-lg" aria-hidden="true"></i>
+          </span>
+          <span class="text-2xl font-black tracking-tight text-white">
+            Fresh<span class="text-emerald-400">Cart</span>
+          </span>
+        </a>
+
+        <p class="mt-5 max-w-md text-sm leading-relaxed text-slate-400">
+          FreshCart is your one-stop destination for quality products. From fashion to electronics,
+          we bring you the best brands at competitive prices with a seamless shopping experience.
+        </p>
+
+        <!-- Newsletter -->
+        <div class="mt-7">
+          <h3 class="text-sm font-extrabold text-white">Get fresh deals in your inbox</h3>
+
+          @if (subscribed()) {
+            <div class="fade-up mt-3 flex items-center gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm font-bold text-emerald-300" role="status">
+              <i class="fa-solid fa-circle-check"></i>
+              You're in! Check your inbox soon.
+            </div>
+          } @else {
+            <form (submit)="subscribe($event)" novalidate class="mt-3">
+              <div class="flex rounded-full border bg-white/5 p-1.5 transition-all duration-300 focus-within:ring-4 focus-within:ring-emerald-500/20"
+                   [class]="touched() && !valid ? 'border-rose-500/60' : 'border-white/10 focus-within:border-emerald-500/60'">
+                <input
+                  type="email"
+                  [value]="email()"
+                  (input)="onEmail($event)"
+                  autocomplete="email"
+                  placeholder="Enter your email"
+                  aria-label="Email address"
+                  class="min-w-0 flex-1 bg-transparent px-4 text-sm font-medium text-white outline-none placeholder:text-slate-500"
+                />
+                <button
+                  type="submit"
+                  class="shine group inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full bg-emerald-500 px-5 py-2.5 text-sm font-extrabold text-slate-950 transition-all duration-300 hover:bg-emerald-400 active:scale-95"
+                >
+                  Subscribe
+                  <i class="fa-solid fa-arrow-right text-xs transition-transform duration-300 group-hover:translate-x-1"></i>
+                </button>
+              </div>
+              @if (touched() && !valid) {
+                <p class="mt-2 ps-4 text-xs font-medium text-rose-400" role="alert">Please enter a valid email address.</p>
+              }
+            </form>
+          }
+        </div>
+
+        <!-- Social -->
+        <ul class="mt-7 flex gap-3">
+          @for (s of socials; track s.label) {
+            <li>
+              <a
+                [href]="s.href"
+                target="_blank"
+                rel="noopener noreferrer"
+                [attr.aria-label]="s.label"
+                class="grid size-11 place-items-center rounded-full border border-white/10 bg-white/5 text-slate-300 transition-all duration-300 hover:-translate-y-1.5 hover:border-transparent hover:bg-emerald-500 hover:text-slate-950 hover:shadow-lg hover:shadow-emerald-500/30"
+              >
+                <i class="fa-brands" [class]="s.icon" aria-hidden="true"></i>
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <!-- Shop -->
+      <nav class="lg:col-span-2" aria-label="Shop">
+        <h2 class="text-sm font-extrabold uppercase tracking-[0.15em] text-white">Shop</h2>
+        <ul class="mt-5 space-y-3 text-sm">
+          @for (l of shop; track l.to) {
+            <li>
+              <a [routerLink]="l.to" class="foot-link">{{ l.label }}</a>
+            </li>
+          }
+        </ul>
+      </nav>
+
+      <!-- Account -->
+      <nav class="lg:col-span-2" aria-label="Account">
+        <h2 class="text-sm font-extrabold uppercase tracking-[0.15em] text-white">Account</h2>
+        <ul class="mt-5 space-y-3 text-sm">
+          @for (l of account; track l.to) {
+            <li>
+              <a [routerLink]="l.to" class="foot-link">{{ l.label }}</a>
+            </li>
+          }
+        </ul>
+      </nav>
+
+      <!-- Contact -->
+      <div class="col-span-2 lg:col-span-3">
+        <h2 class="text-sm font-extrabold uppercase tracking-[0.15em] text-white">Contact</h2>
+        <ul class="mt-5 space-y-4 text-sm">
+          <li>
+            <a href="tel:+18001234567" class="group flex items-center gap-3 transition-colors hover:text-emerald-400">
+              <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-white/5 text-emerald-400 transition-colors group-hover:bg-emerald-500/20">
+                <i class="fa-solid fa-phone text-xs" aria-hidden="true"></i>
+              </span>
+              +1 (800) 123-4567
+            </a>
+          </li>
+          <li>
+            <a href="mailto:support@freshcart.com" class="group flex items-center gap-3 break-all transition-colors hover:text-emerald-400">
+              <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-white/5 text-emerald-400 transition-colors group-hover:bg-emerald-500/20">
+                <i class="fa-solid fa-envelope text-xs" aria-hidden="true"></i>
+              </span>
+              support&#64;freshcart.com
+            </a>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-white/5 text-emerald-400">
+              <i class="fa-solid fa-location-dot text-xs" aria-hidden="true"></i>
+            </span>
+            <span class="pt-1.5">123 Commerce Street, New York, NY 10001</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ============ Bottom bar ============ -->
+    <div class="flex flex-col items-center gap-4 border-t border-white/10 py-6 text-sm text-slate-500 sm:flex-row sm:justify-between">
+      <p>&copy; {{ year }} FreshCart. All rights reserved.</p>
+
+      <ul class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2" aria-label="Accepted payments">
+        <li class="flex items-center gap-2"><i class="fa-brands fa-cc-visa text-xl text-slate-400"></i> Visa</li>
+        <li class="flex items-center gap-2"><i class="fa-brands fa-cc-mastercard text-xl text-slate-400"></i> Mastercard</li>
+        <li class="flex items-center gap-2"><i class="fa-brands fa-cc-paypal text-xl text-slate-400"></i> PayPal</li>
+      </ul>
+
+      <button
+        type="button"
+        (click)="scrollTop()"
+        class="group inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-bold text-slate-300 transition-all duration-300 hover:border-emerald-500/50 hover:bg-emerald-500 hover:text-slate-950 active:scale-95"
+      >
+        Back to top
+        <i class="fa-solid fa-arrow-up text-[10px] transition-transform duration-300 group-hover:-translate-y-1"></i>
+      </button>
+    </div>
+  </div>
+</footer>

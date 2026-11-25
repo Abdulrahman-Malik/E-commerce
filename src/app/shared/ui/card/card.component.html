@@ -1,0 +1,299 @@
+
+<div
+  class="card group h-full"
+  (mousemove)="onMove($event)"
+  (mouseleave)="onLeave($event)"
+>
+  <div class="ring h-full">
+    <article
+      class="relative isolate flex h-full flex-col overflow-hidden rounded-[1.4rem] bg-white p-3"
+    >
+
+      <!-- Mouse Glow -->
+      <span
+        class="glow pointer-events-none absolute inset-0 z-0"
+      ></span>
+
+      <!-- Full Card Link -->
+      <a
+        [routerLink]="['/shop', product().id, product().slug]"
+        class="absolute inset-0 z-10 outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40"
+        [attr.aria-label]="product().title"
+      ></a>
+
+      <!-- Image Stage -->
+      <div
+        class="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-linear-to-br from-gray-50 via-white to-emerald-50/50"
+      >
+
+        <!-- Product Badges -->
+        <div
+          class="pointer-events-none absolute start-3 top-3 z-20 flex flex-col items-start gap-1.5"
+        >
+
+          @if (discount() > 0) {
+            <span
+              class="badge-sale rounded-lg bg-rose-500 px-2.5 py-1 text-[10px] font-extrabold tracking-wider text-white shadow-lg shadow-rose-500/30"
+            >
+              -{{ discount() }}%
+            </span>
+          }
+
+          @if (!inStock()) {
+            <span
+              class="rounded-lg bg-white/90 px-2.5 py-1 text-[10px] font-bold text-rose-600 shadow-sm backdrop-blur-md"
+            >
+              Out of Stock
+            </span>
+          } @else if (lowStock()) {
+            <span
+              class="flex items-center gap-1.5 rounded-lg bg-white/90 px-2.5 py-1 text-[10px] font-bold text-amber-600 shadow-sm backdrop-blur-md"
+            >
+              <span
+                class="pulse-dot size-1.5 rounded-full bg-amber-500"
+              ></span>
+
+              Only {{ product().quantity }} left
+            </span>
+          }
+
+        </div>
+
+        <!-- Product Actions -->
+        <div
+          class="absolute end-3 top-3 z-20 flex flex-col gap-2"
+        >
+
+          <!-- Wishlist -->
+          <button
+            type="button"
+            (click)="$event.stopPropagation(); toggleWish()"
+            [attr.aria-pressed]="wished()"
+            [attr.aria-label]="
+              wished() ? 'Remove from wishlist' : 'Add to wishlist'
+            "
+            class="relative grid size-9 cursor-pointer place-items-center rounded-full border border-white/60 bg-white/90 shadow-md backdrop-blur-md transition-all duration-300 hover:scale-110 active:scale-90"
+            [class]="
+              wished()
+                ? 'text-rose-500'
+                : 'text-gray-600 hover:text-rose-500'
+            "
+          >
+
+            @if (burst()) {
+              <span
+                class="burst pointer-events-none absolute inset-0 rounded-full border-2 border-rose-400"
+              ></span>
+            }
+
+            <i
+              class="text-xs"
+              [class]="
+                wished()
+                  ? 'fa-solid fa-heart heart-pop'
+                  : 'fa-regular fa-heart'
+              "
+              aria-hidden="true"
+            ></i>
+
+          </button>
+
+          <!-- Quick View -->
+          <a
+            [routerLink]="['/shop', product().id, product().slug]"
+            (click)="$event.stopPropagation()"
+            aria-label="Quick view"
+            title="Quick view"
+            class="act act-1 grid size-9 place-items-center rounded-full border border-white/60 bg-white/90 text-gray-600 shadow-md backdrop-blur-md transition-colors hover:bg-emerald-600 hover:text-white"
+          >
+            <i
+              class="fa-regular fa-eye text-xs"
+              aria-hidden="true"
+            ></i>
+          </a>
+
+        </div>
+
+        <!-- Image Shadow -->
+        <span
+          class="img-shadow pointer-events-none absolute inset-x-10 bottom-6 h-4 rounded-full bg-emerald-900/15 blur-md"
+        ></span>
+
+        <!-- Product Image -->
+        <img
+          [src]="product().imageCover"
+          [alt]="product().title"
+          loading="lazy"
+          class="img h-full w-full object-contain p-6"
+          [class]="inStock() ? '' : 'opacity-50 grayscale'"
+        />
+
+        <!-- Image Shine -->
+        <span
+          class="sweep pointer-events-none absolute inset-0 z-10"
+        ></span>
+
+        <!-- Desktop Add To Cart -->
+        <div class="cta absolute inset-x-3 bottom-3 z-20 hidden lg:block">
+
+          <button
+            type="button"
+            (click)="$event.stopPropagation(); addToCart()"
+            [disabled]="!inStock() || added() || isAddingToCart()"
+            class="shine relative flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-3 text-xs font-extrabold tracking-wide text-white shadow-lg backdrop-blur-md transition-all duration-300 active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-400 disabled:shadow-none"
+            [class]="
+              added()
+                ? 'bg-emerald-500 shadow-emerald-500/40'
+                : 'bg-slate-950/90 shadow-slate-900/30 hover:bg-emerald-600'
+            "
+          >
+
+            @if (added()) {
+              <i
+                class="fa-solid fa-check check-pop text-sm"
+              ></i>
+
+              ADDED
+
+              @for (s of sparks; track s) {
+                <span
+                  class="spark"
+                  [style.--a.deg]="s * 60"
+                ></span>
+              }
+
+            } @else {
+              <i
+                class="fa-solid fa-bag-shopping text-sm"
+              ></i>
+
+              {{ inStock() ? 'ADD TO CART' : 'SOLD OUT' }}
+            }
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- Product Information -->
+      <div
+        class="relative mt-4 flex flex-1 flex-col justify-between px-1.5 pb-1"
+      >
+
+        <div>
+
+          <!-- Category -->
+          <span
+            class="block truncate text-[11px] font-extrabold uppercase tracking-wider text-emerald-600"
+          >
+            {{ product().category?.name || 'General' }}
+          </span>
+
+          <!-- Title -->
+          <h3
+            [title]="product().title"
+            class="mt-1 line-clamp-2 min-h-[2.5rem] text-sm font-bold leading-snug text-gray-900 transition-colors duration-300 group-hover:text-emerald-700 sm:text-base"
+          >
+            {{ product().title }}
+          </h3>
+
+          <!-- Rating -->
+          <div
+            class="mt-2 flex items-center gap-2 text-xs font-semibold text-gray-500"
+          >
+
+            <div
+              dir="ltr"
+              class="relative inline-flex text-[11px] leading-none"
+              aria-hidden="true"
+            >
+
+              <!-- Empty Stars -->
+              <span class="flex gap-0.5 text-gray-200">
+                @for (s of stars; track s) {
+                  <i class="fa-solid fa-star"></i>
+                }
+              </span>
+
+              <!-- Filled Stars -->
+              <span
+                class="stars-fill absolute left-0 top-0 flex gap-0.5 overflow-hidden text-amber-400"
+                [style.width.%]="ratingPct()"
+              >
+                @for (s of stars; track s) {
+                  <i class="fa-solid fa-star shrink-0"></i>
+                }
+              </span>
+
+            </div>
+
+            {{ product().ratingsAverage }}
+
+            <span class="font-normal text-gray-400">
+              ({{ product().ratingsQuantity }})
+            </span>
+
+          </div>
+
+        </div>
+
+        <!-- Price & Quick Add -->
+        <div
+          class="mt-4 flex items-center justify-between border-t border-dashed border-gray-200 pt-3"
+        >
+
+          <!-- Product Price -->
+          <div class="flex flex-wrap items-baseline gap-x-2">
+
+            <span class="price text-lg font-black text-gray-900">
+              {{ displayPrice() }}
+
+              <span class="text-xs font-bold text-emerald-700">
+                EGP
+              </span>
+            </span>
+
+            @if (discount() > 0) {
+              <span
+                class="text-xs font-semibold text-gray-400 line-through"
+              >
+                {{ product().price }} EGP
+              </span>
+            }
+
+          </div>
+
+          <!-- Quick Add Button -->
+          <button
+            type="button"
+            (click)="$event.stopPropagation(); addToCart()"
+            [disabled]="!inStock() || added() || isAddingToCart()"
+            aria-label="Quick add to cart"
+            class="relative z-20 grid size-10 shrink-0 cursor-pointer place-items-center rounded-xl transition-all duration-300 active:scale-90 disabled:cursor-not-allowed disabled:opacity-40 lg:group-hover:scale-0 lg:group-hover:opacity-0"
+            [class]="
+              added()
+                ? 'rotate-[360deg] bg-emerald-500 text-white'
+                : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white'
+            "
+          >
+
+            <i
+              class="fa-solid text-xs"
+              [class]="
+                added()
+                  ? 'fa-check check-pop'
+                  : 'fa-plus'
+              "
+              aria-hidden="true"
+            ></i>
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </article>
+  </div>
+</div>

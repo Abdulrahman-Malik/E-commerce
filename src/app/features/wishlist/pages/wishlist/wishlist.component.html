@@ -1,0 +1,196 @@
+<section class="wish-page mx-auto max-w-7xl px-4 py-4 pb-16 sm:px-6 sm:py-6 lg:px-8">
+  <!-- ============ Hero ============ -->
+  <header
+    appReveal
+    class="hero relative isolate overflow-hidden rounded-[1.75rem] px-5 pt-10 pb-24 text-center sm:rounded-4xl sm:pt-14 sm:pb-28"
+  >
+    <span class="hero-glow hero-glow--a" aria-hidden="true"></span>
+    <span class="hero-glow hero-glow--b" aria-hidden="true"></span>
+
+    <span class="particle" style="--x: 12%; --y: 28%; --d: 3.2s" aria-hidden="true"></span>
+    <span class="particle" style="--x: 84%; --y: 22%; --d: 4.1s" aria-hidden="true"></span>
+    <span class="particle" style="--x: 68%; --y: 62%; --d: 2.8s" aria-hidden="true"></span>
+    <span class="particle" style="--x: 24%; --y: 70%; --d: 3.7s" aria-hidden="true"></span>
+
+    <span class="watermark" aria-hidden="true">WISHLIST</span>
+
+    <div class="relative flex flex-col items-center">
+      <span
+        class="hero-in inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-semibold text-slate-200 backdrop-blur"
+        style="--h: 0"
+      >
+        <i class="fa-solid fa-heart heart-beat text-[10px] text-rose-400" aria-hidden="true"></i>
+        Saved for later
+      </span>
+
+      <h1
+        class="hero-in mt-5 text-4xl leading-[1.1] font-extrabold tracking-tight sm:text-6xl"
+        style="--h: 1"
+      >
+        <span class="grad-silver block">Your</span>
+        <span class="grad-lime block">Wishlist</span>
+      </h1>
+
+      <p class="hero-in mt-4 max-w-md text-sm text-slate-300 sm:text-base" style="--h: 2">
+        @if (count()) {
+          You saved
+          <span class="font-bold text-[#5eead4]">
+            {{ count() }} {{ count() === 1 ? 'item' : 'items' }}
+          </span>
+          you love. Ready when you are.
+        } @else {
+          Save the things you love and find them here anytime.
+        }
+      </p>
+
+      <div class="hero-in mt-6 flex flex-wrap items-center justify-center gap-2" style="--h: 3">
+        <span class="chip">
+          <i class="fa-solid fa-truck-fast text-[#00c389]" aria-hidden="true"></i>
+          Free shipping
+        </span>
+        <span class="chip">
+          <i class="fa-solid fa-shield-halved text-[#00c389]" aria-hidden="true"></i>
+          Secure payment
+        </span>
+        <span class="chip">
+          <i class="fa-solid fa-bolt text-[#00c389]" aria-hidden="true"></i>
+          Fast delivery
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ Glass stats ============ -->
+  <div
+    appReveal
+    class="glass relative z-10 mx-3 -mt-14 grid grid-cols-2 gap-2 rounded-3xl p-2.5 sm:mx-6 sm:-mt-12 sm:grid-cols-3 sm:gap-3 sm:p-3"
+  >
+    <div class="stat">
+      <span class="stat-icon bg-rose-100 text-rose-500">
+        <i class="fa-solid fa-heart" aria-hidden="true"></i>
+      </span>
+      <div>
+        <div class="stat-value">{{ count() }}</div>
+        <div class="stat-label">Saved items</div>
+      </div>
+    </div>
+
+    <div class="stat">
+      <span class="stat-icon bg-emerald-100 text-[#00805a]">
+        <i class="fa-solid fa-box" aria-hidden="true"></i>
+      </span>
+      <div>
+        <div class="stat-value">{{ inStockCount() }}</div>
+        <div class="stat-label">In stock</div>
+      </div>
+    </div>
+
+    <div class="stat col-span-2 sm:col-span-1">
+      <span class="stat-icon bg-lime-100 text-lime-700">
+        <i class="fa-solid fa-tag" aria-hidden="true"></i>
+      </span>
+      <div>
+        <div class="stat-value">
+          {{ totalValue() | number: '1.0-2' }}
+          <span class="text-xs font-semibold text-slate-500">EGP</span>
+        </div>
+        <div class="stat-label">Total value</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ List ============ -->
+  <div class="mt-10">
+    <div appReveal class="flex items-end justify-between gap-4">
+      <div>
+        <div class="text-[10px] font-extrabold tracking-[0.2em] text-[#00a374]">SAVED FOR LATER</div>
+        <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+          Everything
+          <span class="text-[#00b67d]">You Love</span>
+        </h2>
+      </div>
+
+      <a
+        routerLink="/home"
+        class="group/back hidden items-center gap-2 rounded-lg py-2 font-semibold text-[#00805a] focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none sm:flex"
+      >
+        Continue Shopping
+        <i
+          class="fa-solid fa-arrow-right transition-transform duration-300 group-hover/back:translate-x-1 rtl:rotate-180"
+          aria-hidden="true"
+        ></i>
+      </a>
+    </div>
+
+    <div class="mt-6">
+      @if (loading()) {
+        <!-- Skeleton -->
+        <div
+          role="status"
+          aria-label="Loading your wishlist"
+          class="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4"
+        >
+          @for (n of [1, 2, 3, 4, 5, 6, 7, 8]; track n) {
+            <div class="rounded-[1.5rem] border border-slate-200/80 bg-white p-3">
+              <div class="skeleton aspect-[4/5] rounded-2xl"></div>
+              <div class="mt-4 space-y-2.5 px-1.5 pb-2">
+                <div class="skeleton h-3 w-1/3 rounded-md"></div>
+                <div class="skeleton h-4 w-5/6 rounded-md"></div>
+                <div class="skeleton h-4 w-1/2 rounded-md"></div>
+              </div>
+            </div>
+          }
+        </div>
+      } @else if (!count()) {
+        <!-- Empty state -->
+        <div
+          appReveal
+          class="empty flex flex-col items-center rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center"
+        >
+          <div
+            class="empty-icon grid size-24 place-items-center rounded-full bg-rose-50 text-4xl text-rose-400"
+          >
+            <i class="fa-regular fa-heart" aria-hidden="true"></i>
+          </div>
+          <h3 class="mt-6 text-2xl font-extrabold text-slate-900">Your wishlist is empty</h3>
+          <p class="mt-2 max-w-sm text-slate-500">
+            Tap the heart on any product to save it here and come back to it later.
+          </p>
+          <a
+            routerLink="/home"
+            class="cta-btn mt-7 inline-flex items-center justify-center gap-2 rounded-2xl px-7 py-3.5 font-bold text-white focus-visible:ring-4 focus-visible:ring-emerald-500/40 focus-visible:outline-none"
+          >
+            <i class="fa-solid fa-bag-shopping text-sm" aria-hidden="true"></i>
+            Explore Products
+          </a>
+        </div>
+      } @else {
+        <!-- Products -->
+        <div class="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
+          @for (p of items(); track p.id; let i = $index) {
+            <div class="wish-cell" [class.is-removing]="removingId() === p.id">
+              <app-card
+                [product]="p"
+                [wished]="true"
+                [style.--card-delay.ms]="(i % 8) * 70"
+                (wishToggle)="remove(p.id)"
+                (cartAdd)="onCartAdd(p)"
+              />
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <a
+      routerLink="/home"
+      class="group/back mt-8 flex w-fit items-center gap-2 rounded-lg py-2 font-semibold text-[#00805a] focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none sm:hidden"
+    >
+      <i
+        class="fa-solid fa-arrow-left-long transition-transform duration-300 group-hover/back:-translate-x-1 rtl:rotate-180"
+        aria-hidden="true"
+      ></i>
+      Continue Shopping
+    </a>
+  </div>
+</section>

@@ -1,0 +1,53 @@
+:host { display: block; }
+
+/* لينك بخط ينزلق تحته */
+.foot-link {
+  position: relative;
+  display: inline-block;
+  transition: color 0.3s ease, transform 0.3s ease;
+}
+.foot-link::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: -3px;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(to right, #34d399, #2dd4bf);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.foot-link:hover { color: #34d399; transform: translateX(4px); }
+.foot-link:hover::after { transform: scaleX(1); }
+
+@keyframes blob {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(24px, -18px) scale(1.12); }
+  66% { transform: translate(-18px, 14px) scale(0.92); }
+}
+.blob { animation: blob 12s ease-in-out infinite; animation-delay: var(--d, 0s); }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+.fade-up { animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+.shine { position: relative; overflow: hidden; }
+.shine::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+  transform: skewX(-20deg);
+}
+.shine:hover::after { left: 125%; transition: left 0.8s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .blob, .fade-up { animation: none; }
+  .foot-link, .foot-link:hover { transform: none; transition: none; }
+}

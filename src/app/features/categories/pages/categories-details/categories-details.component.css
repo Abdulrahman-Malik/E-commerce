@@ -1,0 +1,180 @@
+:host { display: block; }
+
+/* ---------- ظهور عند السكرول ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px) scale(0.98);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--d, 0ms);
+}
+.reveal.is-visible { opacity: 1; transform: none; }
+
+/* ---------- ظهور عند التحميل ---------- */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+.fade-up { animation: fadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* ---------- حروف العنوان ---------- */
+.char {
+  display: inline-block;
+  white-space: pre;
+  opacity: 0;
+  transform: translateY(40px) rotateX(-70deg);
+  animation: charIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes charIn { to { opacity: 1; transform: none; } }
+
+/* ---------- حركات عامة ---------- */
+@keyframes floatY {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.float-y { animation: floatY 5s ease-in-out infinite; animation-delay: var(--d, 0s); }
+
+@keyframes blob {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(24px, -18px) scale(1.12); }
+  66% { transform: translate(-18px, 14px) scale(0.92); }
+}
+.blob { animation: blob 12s ease-in-out infinite; animation-delay: var(--d, 0s); }
+
+@keyframes pulseRing {
+  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6); }
+  100% { box-shadow: 0 0 0 12px rgba(52, 211, 153, 0); }
+}
+.pulse-ring { animation: pulseRing 1.8s ease-out infinite; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- Hero ---------- */
+.hero { --mx: 0; --my: 0; }
+.spotlight {
+  background: radial-gradient(520px circle at var(--sx, 70%) var(--sy, 30%), rgba(52, 211, 153, 0.2), transparent 60%);
+  transition: background 0.1s;
+}
+.tilt {
+  transform: perspective(1000px) rotateY(calc(var(--mx) * 14deg)) rotateX(calc(var(--my) * -14deg));
+  transition: transform 0.2s ease-out;
+}
+.layer { transition: transform 0.25s ease-out; }
+.l1 { transform: translate(calc(var(--mx) * -28px), calc(var(--my) * -24px)); }
+.l2 { transform: translate(calc(var(--mx) * 34px), calc(var(--my) * 26px)); }
+
+.hero-orb {
+  position: relative;
+  padding: 4px;
+  border-radius: 9999px;
+  overflow: hidden;
+  box-shadow: 0 0 90px -10px rgba(16, 185, 129, 0.65);
+}
+.hero-orb::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background: conic-gradient(from 0deg, #10b981, #2dd4bf, #a3e635, #10b981);
+  animation: spin 7s linear infinite;
+}
+.hero-orb > * { position: relative; }
+
+.ghost-text {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.09);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* ---------- المدار ---------- */
+.stage { --r: 8.5rem; }
+@media (min-width: 640px) { .stage { --r: 11rem; } }
+
+.orbit { animation: spin 42s linear infinite; }
+.orb-wrap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: rotate(var(--a)) translateX(var(--r));
+}
+.orb-img { position: absolute; animation: counter 42s linear infinite; }
+@keyframes counter {
+  from { transform: rotate(calc(var(--a) * -1)); }
+  to { transform: rotate(calc(var(--a) * -1 - 360deg)); }
+}
+.stage:hover .orbit,
+.stage:hover .orb-img { animation-play-state: paused; }
+
+/* ---------- جزيئات ---------- */
+.particle {
+  position: absolute;
+  bottom: -10px;
+  width: var(--s, 4px);
+  height: var(--s, 4px);
+  border-radius: 9999px;
+  background: rgba(110, 231, 183, 0.8);
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.9);
+  animation: rise 9s linear infinite;
+}
+@keyframes rise {
+  0% { transform: translate(0, 0) scale(1); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translate(30px, -34rem) scale(0.4); opacity: 0; }
+}
+
+/* ---------- Ticker ---------- */
+.ticker-track { display: flex; width: max-content; animation: ticker 28s linear infinite; }
+.ticker-group { display: flex; flex-shrink: 0; align-items: center; gap: 1.5rem; padding-right: 1.5rem; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+.ticker-band:hover .ticker-track { animation-play-state: paused; }
+
+/* ---------- كارت المنتج 3D ---------- */
+.product-card {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition:
+    transform 0.25s ease-out,
+    translate 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.5s ease,
+    border-color 0.5s ease;
+}
+.product-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  background: radial-gradient(280px circle at var(--x, 50%) var(--y, 50%), rgba(16, 185, 129, 0.16), transparent 70%);
+}
+.product-card:hover::before { opacity: 1; }
+
+/* ---------- Rail + scrollbars ---------- */
+.rail, .no-scrollbar { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.rail::-webkit-scrollbar, .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ---------- لمعة الزرار ---------- */
+.shine { position: relative; overflow: hidden; }
+.shine::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+  transform: skewX(-20deg);
+}
+.shine:hover::after { left: 125%; transition: left 0.8s ease; }
+
+/* ---------- تقليل الحركة ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .fade-up, .float-y, .blob, .pulse-ring, .hero-orb::before, .ticker-track,
+  .orbit, .orb-img, .particle { animation: none; }
+  .char { animation: none; opacity: 1; transform: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .tilt, .layer, .product-card { transform: none; transition: none; }
+}

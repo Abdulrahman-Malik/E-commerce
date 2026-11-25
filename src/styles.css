@@ -1,3 +1,182 @@
-/* You can add global styles to this file, and also import other style files */
-
+@import "flowbite/src/themes/default";
+@plugin "flowbite/plugin";
+@source "../node_modules/flowbite";
 @import 'tailwindcss';
+@import 'ngx-toastr/toastr';
+
+@import './styles/applyfonts.css';
+
+@utility container {
+  margin-inline :auto;
+}
+
+@theme{
+
+ --color-primary: #16a34a;
+  --color-secondary: #101828;
+  --color-danger: #fb2c36;
+
+}
+
+
+body{
+  font-family: 'exo';
+font-weight: 300;
+}
+
+
+:root {
+  --app-accent: #00c389;
+  --app-accent-deep: #00b67d;
+  --app-accent-dark: #009b6b;
+  --app-lime: #c6f432;
+  --app-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --app-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ---------- Modal ---------- */
+.swal2-container.swal2-backdrop-show,
+.swal2-container.swal2-noanimation {
+  background: rgba(2, 16, 23, 0.55);
+  backdrop-filter: blur(6px);
+}
+
+.swal2-popup.app-modal {
+  width: min(420px, calc(100% - 32px));
+  padding: 2rem 1.5rem 1.5rem;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 1.75rem;
+  background: #fff;
+  box-shadow: 0 30px 70px -24px rgba(2, 20, 28, 0.35);
+  font-family: 'Exo 2', system-ui, sans-serif;
+}
+
+.app-modal .swal2-title.app-modal__title {
+  color: #03141c;
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.app-modal .swal2-html-container.app-modal__text {
+  margin: 0.5rem 0 0;
+  color: #64748b;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.app-modal .swal2-actions.app-modal__actions {
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  width: 100%;
+}
+
+.app-modal .swal2-icon.swal2-warning {
+  border-color: #fcd34d;
+  color: #f59e0b;
+  background: #fffbeb;
+}
+
+.app-btn {
+  flex: 1;
+  min-width: 110px;
+  padding: 0.8rem 1.2rem;
+  border: 0;
+  border-radius: 0.95rem;
+  font: 800 0.9rem 'Exo 2', system-ui, sans-serif;
+  cursor: pointer;
+  transition:
+    transform 0.3s var(--app-spring),
+    box-shadow 0.3s ease,
+    background-color 0.3s ease;
+}
+.app-btn:active { transform: scale(0.95); }
+.app-btn:focus-visible { outline: 3px solid rgba(0, 195, 137, 0.4); outline-offset: 2px; }
+
+.app-btn--danger {
+  background: linear-gradient(110deg, var(--app-accent), #00a874);
+  color: #fff;
+  box-shadow: 0 10px 22px -8px rgba(0, 195, 137, 0.65);
+}
+.app-btn--danger:hover { transform: translateY(-2px); background: var(--app-accent-dark); }
+
+.app-btn--ghost {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #e2e8f0;
+}
+.app-btn--ghost:hover { transform: translateY(-2px); background: #e2e8f0; }
+
+/* ---------- Toast ---------- */
+.swal2-container { padding: 1rem; }
+
+.swal2-popup.app-toast {
+  align-items: center;
+  max-width: min(92vw, 380px);
+  padding: 0.85rem 1.1rem;
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  border-radius: 1.1rem;
+  background: #fff;
+  color: #03141c;
+  box-shadow:
+    0 18px 40px -16px rgba(2, 20, 28, 0.3),
+    0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+  font-family: 'Exo 2', system-ui, sans-serif;
+  overflow: hidden;
+}
+
+.app-toast .swal2-title {
+  margin: 0 0 0 0.6rem;
+  color: #03141c;
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-align: start;
+}
+.app-toast .swal2-html-container {
+  margin: 0.15rem 0 0 0.6rem;
+  color: #64748b;
+  font-size: 0.8rem;
+  text-align: start;
+}
+.app-toast .swal2-icon { width: 2rem; height: 2rem; min-width: 2rem; margin: 0; }
+
+.app-toast .swal2-timer-progress-bar {
+  height: 3px;
+  background: linear-gradient(90deg, var(--app-lime), var(--app-accent));
+}
+.app-toast:has(.swal2-icon.swal2-error) .swal2-timer-progress-bar { background: linear-gradient(90deg, #fda4af, #f43f5e); }
+.app-toast:has(.swal2-icon.swal2-info) .swal2-timer-progress-bar { background: linear-gradient(90deg, #7dd3fc, #0ea5e9); }
+
+/* Success icon in the brand green */
+.swal2-icon.swal2-success { border-color: var(--app-accent); color: var(--app-accent); }
+.swal2-icon.swal2-success [class^='swal2-success-line'] { background-color: var(--app-accent); }
+.swal2-icon.swal2-success .swal2-success-ring { border-color: rgba(0, 195, 137, 0.25); }
+
+/* ---------- Animations (global keyframes, unique names) ---------- */
+.app-toast-in { animation: app-toast-in 0.55s var(--app-spring) both; }
+.app-toast-out { animation: app-toast-out 0.3s ease-in both; }
+.app-modal-in { animation: app-modal-in 0.45s var(--app-spring) both; }
+.app-modal-out { animation: app-modal-out 0.2s ease-in both; }
+
+@keyframes app-toast-in {
+  from { opacity: 0; transform: translateY(-18px) scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes app-toast-out {
+  to { opacity: 0; transform: translateX(28px) scale(0.95); }
+}
+@keyframes app-modal-in {
+  from { opacity: 0; transform: translateY(22px) scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes app-modal-out {
+  to { opacity: 0; transform: scale(0.95); }
+}
+
+@media (max-width: 640px) {
+  .swal2-container.swal2-top-end { align-items: center; justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-toast-in, .app-toast-out, .app-modal-in, .app-modal-out { animation-duration: 0.01ms; }
+}

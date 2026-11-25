@@ -1,0 +1,210 @@
+<section class="relative overflow-hidden bg-linear-to-b from-gray-50 via-white to-gray-50">
+  <!-- زخرفة خلفية -->
+  <div class="blob pointer-events-none absolute -left-32 top-40 size-96 rounded-full bg-emerald-300/20 blur-3xl"></div>
+  <div class="blob pointer-events-none absolute -right-32 bottom-40 size-96 rounded-full bg-teal-300/20 blur-3xl" style="--d: -5s"></div>
+
+  <div class="relative mx-auto max-w-7xl space-y-20 px-4 py-12 sm:px-6 lg:px-8">
+
+    <!-- ==================== Features: Truck Road ==================== -->
+    <div
+      appReveal
+      class="marquee overflow-hidden rounded-3xl border border-gray-100 bg-linear-to-b from-sky-50 to-white shadow-sm"
+    >
+      <!-- الكروت الماشية -->
+      <div class="marquee-viewport pt-5">
+        <div class="marquee-track">
+          @for (g of [0, 1]; track g) {
+            <div class="marquee-group" [attr.aria-hidden]="g === 1">
+              @for (f of marqueeItems; track $index) {
+                <div
+                  class="group flex shrink-0 items-center gap-4 rounded-2xl border border-gray-100 bg-white px-5 py-3 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+                >
+                  <div
+                    class="flex size-12 shrink-0 items-center justify-center rounded-full text-xl transition-transform duration-500 group-hover:rotate-12 group-hover:scale-110"
+                    [class]="f.tint"
+                  >
+                    <i class="fa-solid" [class]="f.icon"></i>
+                  </div>
+                  <div class="whitespace-nowrap">
+                    <h3 class="text-sm font-bold text-gray-900">{{ f.title }}</h3>
+                    <p class="mt-0.5 text-xs text-gray-500">{{ f.desc }}</p>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- الطريق + الشاحنة -->
+      <div class="lane relative mt-4 h-16">
+        <div class="posts"></div>
+        <div class="asphalt"><div class="dashes"></div></div>
+
+        <div class="truck-wrap" aria-hidden="true">
+          <span class="speed s1"></span>
+          <span class="speed s2"></span>
+          <span class="speed s3"></span>
+
+          <svg viewBox="0 0 120 60" class="h-12 w-24 drop-shadow-md">
+            <!-- الصندوق -->
+            <rect x="2" y="6" width="72" height="36" rx="5" fill="#10b981" />
+            <circle cx="38" cy="24" r="9" fill="#ecfdf5" />
+            <path d="M33 26c1-6 6-9 12-9-1 6-5 10-12 9z" fill="#059669" />
+            <!-- الكابينة -->
+            <path d="M74 16h22l15 15v11H74z" fill="#047857" />
+            <path d="M80 21h14l9 10H80z" fill="#d1fae5" />
+            <rect x="108" y="34" width="5" height="4" rx="1" fill="#fde047" />
+            <!-- الشاسيه -->
+            <rect x="2" y="42" width="110" height="5" rx="2" fill="#064e3b" />
+            <!-- العجل -->
+            <g class="wheel">
+              <circle cx="26" cy="50" r="9" fill="#0f172a" />
+              <circle cx="26" cy="50" r="4" fill="#cbd5e1" />
+              <path d="M26 42v16M18 50h16" stroke="#64748b" stroke-width="1.5" />
+            </g>
+            <g class="wheel">
+              <circle cx="92" cy="50" r="9" fill="#0f172a" />
+              <circle cx="92" cy="50" r="4" fill="#cbd5e1" />
+              <path d="M92 42v16M84 50h16" stroke="#64748b" stroke-width="1.5" />
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== Categories ==================== -->
+    <div>
+      <div appReveal class="flex items-end justify-between gap-4">
+        <app-section-title title="Shop By" highlight="Category"></app-section-title>
+        <a
+          routerLink="/categories"
+          class="group hidden shrink-0 items-center gap-2 text-sm font-bold text-emerald-600 transition-colors hover:text-emerald-500 sm:inline-flex"
+        >
+          View all
+          <i class="fa-solid fa-arrow-right text-xs transition-transform duration-300 group-hover:translate-x-1.5"></i>
+        </a>
+      </div>
+
+      <div class="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+        @if (loading()) {
+          @for (i of skeletons; track $index) {
+            <div class="flex animate-pulse flex-col items-center gap-3">
+              <div class="size-28 rounded-full bg-slate-200 sm:size-32"></div>
+              <div class="h-3.5 w-20 rounded-full bg-slate-200"></div>
+            </div>
+          }
+        } @else {
+          @for (cat of allCategories(); track cat._id; let i = $index) {
+            <a
+              appReveal
+              [style.--d.ms]="i * 70"
+              [routerLink]="['/category-details', cat._id]"
+              class="group flex flex-col items-center gap-4 rounded-3xl text-center outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/30"
+            >
+              <div class="transition-transform duration-500 ease-out group-hover:-translate-y-2">
+                <div class="float-y cat-ring" [style.--d.ms]="i * -600">
+                  <div class="relative z-10 rounded-full bg-white p-1.5">
+                    <div class="size-24 overflow-hidden rounded-full bg-slate-100 sm:size-28">
+                      <img
+                        [src]="cat.image"
+                        [alt]="cat.name"
+                        loading="lazy"
+                        class="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-125 group-hover:rotate-3"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <span
+                class="relative line-clamp-1 max-w-full rounded-full px-4 py-1.5 text-sm font-bold text-slate-700 transition-all duration-300 group-hover:bg-emerald-50 group-hover:text-emerald-600"
+              >
+                {{ cat.name }}
+              </span>
+            </a>
+          } @empty {
+            <p class="col-span-full py-10 text-center text-sm text-slate-400">
+              No categories available right now.
+            </p>
+          }
+        }
+      </div>
+    </div>
+
+    <!-- ==================== Promo Banners ==================== -->
+    <div class="grid gap-6 md:grid-cols-2">
+      @for (b of banners; track b.code; let i = $index) {
+        <div
+          appReveal
+          [style.--d.ms]="i * 150"
+          class="group relative isolate overflow-hidden rounded-[2rem] p-8 text-white shadow-xl transition-all duration-500 hover:-translate-y-1.5 hover:shadow-2xl sm:p-10"
+          [class]="b.bg"
+        >
+          <!-- blobs متحركة -->
+          <div class="blob pointer-events-none absolute -right-16 -top-16 -z-10 size-64 rounded-full bg-white/15 blur-xl"></div>
+          <div class="blob pointer-events-none absolute -bottom-20 -left-16 -z-10 size-60 rounded-full bg-black/10 blur-xl" style="--d: -4s"></div>
+
+          <!-- أيقونات عائمة -->
+          @for (ic of b.floaters; track ic.icon) {
+            <i
+              class="fa-solid float-rot pointer-events-none absolute -z-10 hidden text-white/20 transition-colors duration-500 group-hover:text-white/35 sm:block"
+              [class]="ic.icon + ' ' + ic.cls"
+              [style.--d.ms]="ic.delay"
+              [style.--r.deg]="ic.rot"
+            ></i>
+          }
+
+          <div class="relative flex h-full flex-col items-start">
+            <span class="mb-5 inline-flex items-center gap-2 rounded-full bg-white/20 px-4 py-1.5 text-xs font-bold backdrop-blur-md">
+              <span class="pulse-ring size-2 rounded-full bg-white"></span>
+              {{ b.badge }}
+            </span>
+
+            <h2 class="text-3xl font-extrabold tracking-tight sm:text-4xl">{{ b.title }}</h2>
+            <p class="mt-2 max-w-sm text-sm text-white/90">{{ b.text }}</p>
+
+            <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <span class="text-5xl font-black tracking-tight drop-shadow-sm">{{ b.discount }}</span>
+
+              <button
+                type="button"
+                (click)="copy(b.code)"
+                class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-white/70 bg-white/10 px-3.5 py-2 text-sm font-bold tracking-wider backdrop-blur-sm transition-all duration-300 hover:bg-white/25 active:scale-95"
+                [attr.aria-label]="'Copy code ' + b.code"
+              >
+                {{ b.code }}
+                <i class="fa-regular text-xs" [class]="copiedCode() === b.code ? 'fa-circle-check' : 'fa-copy'"></i>
+              </button>
+              @if (copiedCode() === b.code) {
+                <span class="tick text-xs font-bold text-white">Copied!</span>
+              }
+            </div>
+
+            <!-- عدّاد تنازلي -->
+            @if (b.countdown) {
+              <div class="mt-6 flex items-center gap-2">
+                <span class="me-1 text-xs font-semibold text-white/80">Ends in</span>
+                @for (u of units; track u.k) {
+                  <div class="min-w-14 rounded-xl bg-black/15 px-3 py-2 text-center backdrop-blur-md">
+                    <div class="text-xl font-black tabular-nums leading-none">{{ time()[u.k] }}</div>
+                    <div class="mt-1 text-[10px] font-semibold uppercase tracking-wider text-white/70">{{ u.l }}</div>
+                  </div>
+                }
+              </div>
+            }
+
+            <a
+              [routerLink]="b.link"
+              class="shine mt-8 inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold shadow-lg transition-all duration-300 hover:scale-105 hover:gap-3.5 active:scale-95 focus-visible:ring-4 focus-visible:ring-white/50 focus-visible:outline-none"
+              [class]="b.ctaColor"
+            >
+              {{ b.cta }}
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </a>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>

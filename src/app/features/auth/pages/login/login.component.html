@@ -1,0 +1,288 @@
+<div
+  class="auth-canvas"
+  (mousemove)="onMouseMove($event)"
+  [style.--mouse-x.px]="mouseX"
+  [style.--mouse-y.px]="mouseY"
+>
+  <!-- Background -->
+  <div class="canvas-grid"></div>
+  <div class="aurora-orb orb-primary"></div>
+  <div class="orb-secondary"></div>
+
+  <section class="bento-shell">
+    <!-- Left Showcase -->
+    <div class="showcase-column">
+      <div class="hero-stage spotlight-card">
+        <img
+          src="/assets/home-slider-1.d79601a8.png"
+          alt="FreshCart groceries"
+          class="stage-hero-img"
+        />
+
+        <div class="stage-vignette"></div>
+
+        <header class="stage-topbar">
+          <a routerLink="/" class="brand-identity">
+            <div class="brand-mark">
+              <i class="fa-solid fa-basket-shopping"></i>
+            </div>
+
+            <div class="brand-copy">
+              <span class="brand-name"> Fresh<span class="accent">Cart</span> </span>
+              <span class="brand-tagline">Welcome Back Member</span>
+            </div>
+          </a>
+
+          <div class="status-chip">
+            <span class="live-dot"></span>
+            <span>Secure Member Portal</span>
+          </div>
+        </header>
+
+        <div class="floating-deck">
+          <div class="glass-pill-card float-slow">
+            <div class="pill-icon-box">
+              <i class="fa-solid fa-truck-fast"></i>
+            </div>
+
+            <div>
+              <span class="pill-badge">Fast Re-order</span>
+              <h4 class="pill-title">One-Click Express Delivery</h4>
+            </div>
+          </div>
+
+          <div class="glass-pill-card tracker-card float-delayed">
+            <div class="tracker-head">
+              <div class="tracker-icon">
+                <i class="fa-solid fa-shield-halved"></i>
+              </div>
+
+              <div>
+                <p class="tracker-title">Encrypted Session</p>
+                <p class="tracker-sub">Active &amp; Verified</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-copy">
+          <h2 class="stage-headline">
+            Good to see you
+            <span class="gradient-word">again.</span>
+          </h2>
+
+          <p class="stage-description">
+            Sign in to access your saved addresses, track ongoing fresh grocery orders, and enjoy
+            member-only discounts.
+          </p>
+        </div>
+      </div>
+
+      <!-- Benefits -->
+      <div class="bento-metrics">
+        <div class="metric-card spotlight-card">
+          <div class="metric-icon emerald">
+            <i class="fa-solid fa-bolt"></i>
+          </div>
+
+          <div>
+            <p class="metric-value">Instant Sync</p>
+            <p class="metric-sub">Across all devices</p>
+          </div>
+        </div>
+
+        <div class="metric-card spotlight-card">
+          <div class="metric-icon amber">
+            <i class="fa-solid fa-gift"></i>
+          </div>
+
+          <div>
+            <p class="metric-value">Active Rewards</p>
+            <p class="metric-sub">Check your wallet</p>
+          </div>
+        </div>
+
+        <div class="metric-card spotlight-card">
+          <div class="metric-icon teal">
+            <i class="fa-solid fa-headset"></i>
+          </div>
+
+          <div>
+            <p class="metric-value">24/7 Support</p>
+            <p class="metric-sub">Dedicated assistance</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Login Form -->
+    <div class="form-card">
+      <div class="top-accent-line"></div>
+
+      <div class="form-body">
+        <!-- Header -->
+        <div class="form-header">
+          <div>
+            <span class="eyebrow-text">Welcome Back</span>
+            <h1 class="main-title">Sign In to Cart</h1>
+            <p class="form-description">Enter your details to access your account.</p>
+          </div>
+
+          <a routerLink="/register" class="login-switch-btn">
+            <span>Register</span>
+            <i class="fa-solid fa-user-plus"></i>
+          </a>
+        </div>
+
+        <!-- Social Login -->
+        <div class="oauth-grid">
+          <button type="button" class="oauth-btn">
+            <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" />
+            <span>Google</span>
+          </button>
+
+          <button type="button" class="oauth-btn">
+            <i class="fa-brands fa-apple"></i>
+            <span>Apple</span>
+          </button>
+        </div>
+
+        <div class="separator">
+          <span>or sign in with email</span>
+        </div>
+
+        <!-- Login Form -->
+        <form
+          [formGroup]="loginForm"
+          (ngSubmit)="submitsignIn()"
+          class="signIn-form"
+          (submit)="$event.preventDefault()"
+        >
+          <!-- Email -->
+          <div class="field-block">
+            <label for="email">Email Address</label>
+
+            <div
+              class="input-shell"
+              [class.input-error]="
+                loginForm.get('email')?.invalid && loginForm.get('email')?.touched
+              "
+              [class.input-success]="
+                loginForm.get('email')?.valid && loginForm.get('email')?.touched
+              "
+            >
+              <i class="fa-regular fa-envelope field-icon"></i>
+
+              <input
+                id="email"
+                type="email"
+                formControlName="email"
+                placeholder="you@domain.com"
+                autocomplete="email"
+              />
+            </div>
+
+            @if (loginForm.get('email')?.touched && loginForm.get('email')?.errors) {
+              <small class="error-message">
+                <i class="fa-solid fa-circle-exclamation"></i>
+
+                @if (loginForm.get('email')?.hasError('required')) {
+                  Email address is required.
+                } @else if (loginForm.get('email')?.hasError('email')) {
+                  Enter a valid email address.
+                }
+              </small>
+            }
+          </div>
+          <!-- Password -->
+          <div class="field-block">
+            <label for="password">Password</label>
+
+            <div
+              class="input-shell"
+              [class.input-error]="
+                loginForm.get('password')?.invalid && loginForm.get('password')?.touched
+              "
+              [class.input-success]="
+                loginForm.get('password')?.valid && loginForm.get('password')?.touched
+              "
+            >
+              <i class="fa-solid fa-lock field-icon"></i>
+
+              <input
+                id="password"
+                formControlName="password"
+                [type]="showPassword ? 'text' : 'password'"
+                placeholder="Enter password"
+                autocomplete="new-password"
+              />
+
+              <button
+                type="button"
+                class="eye-toggle"
+                (click)="showPassword = !showPassword"
+                [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+              >
+                <i
+                  class="fa-regular"
+                  [class.fa-eye]="!showPassword"
+                  [class.fa-eye-slash]="showPassword"
+                ></i>
+              </button>
+            </div>
+
+            @if (loginForm.get('password')?.touched && loginForm.get('password')?.errors) {
+              <small class="error-message">
+                <i class="fa-solid fa-circle-exclamation"></i>
+
+                @if (loginForm.get('password')?.hasError('required')) {
+                  Password is required.
+                } @else if (loginForm.get('password')?.hasError('pattern')) {
+                  Use 8+ characters with uppercase, lowercase, number and special character.
+                }
+              </small>
+            }
+          </div>
+          <!-- رابط نسيت كلمة المرور -->
+          <div class="flex justify-end mb-4">
+            <a
+              routerLink="/forgetPassword"
+              class="text-xs font-semibold text-emerald-600 hover:text-emerald-700 hover:underline transition-colors"
+            >
+              Forget password?
+            </a>
+          </div>
+
+          <!-- Remember Me -->
+          <label class="consent-row">
+            <input type="checkbox" />
+            <span>Remember me on this device for 30 days</span>
+          </label>
+
+          <!-- Submit -->
+          <button type="submit" class="primary-submit-btn">
+            <span class="btn-label">Sign In to My Account</span>
+
+            <i class="fa-solid fa-arrow-right btn-arrow"></i>
+
+            <span class="btn-glare"></span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Footer -->
+      <footer class="card-footer">
+        <span class="security-note">
+          <i class="fa-solid fa-lock"></i>
+          Secure 256-bit Login
+        </span>
+
+        <div class="payment-badges">
+          <i class="fa-brands fa-cc-visa" title="Visa"></i>
+          <i class="fa-brands fa-cc-mastercard" title="Mastercard"></i>
+          <i class="fa-brands fa-cc-apple-pay" title="Apple Pay"></i>
+        </div>
+      </footer>
+    </div>
+  </section>
+</div>

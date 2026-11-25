@@ -1,0 +1,223 @@
+/* =========================================================
+   Scroll reveal
+   ========================================================= */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px) scale(0.98);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--d, 0ms);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* =========================================================
+   Keyframes عامة
+   ========================================================= */
+@keyframes floatY {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes floatRotate {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-16px) rotate(calc(var(--r, 0deg) + 10deg)); }
+}
+@keyframes blob {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(24px, -18px) scale(1.12); }
+  66% { transform: translate(-18px, 14px) scale(0.92); }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes pulseRing {
+  0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.55); }
+  100% { box-shadow: 0 0 0 14px rgba(255, 255, 255, 0); }
+}
+@keyframes tick {
+  0% { transform: translateY(-30%); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+.float-y { animation: floatY 5s ease-in-out infinite; animation-delay: var(--d, 0ms); }
+.float-rot { animation: floatRotate 7s ease-in-out infinite; animation-delay: var(--d, 0ms); }
+.blob { animation: blob 12s ease-in-out infinite; animation-delay: var(--d, 0ms); }
+.pulse-ring { animation: pulseRing 1.8s ease-out infinite; }
+.tick { animation: tick 0.3s ease-out; }
+
+/* =========================================================
+   Category ring (conic gradient بيلف عند الـ hover فقط)
+   ========================================================= */
+.cat-ring {
+  position: relative;
+  border-radius: 9999px;
+  padding: 3px;
+  background: #e2e8f0;
+  transition: box-shadow 0.4s ease;
+}
+.cat-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: conic-gradient(#10b981, #2dd4bf, #a3e635, #10b981);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  animation: spin 3s linear infinite paused; /* واقف لحد الـ hover (أداء أحسن) */
+}
+.group:hover .cat-ring,
+.group:focus-visible .cat-ring {
+  box-shadow: 0 18px 40px -12px rgba(16, 185, 129, 0.45);
+}
+.group:hover .cat-ring::before,
+.group:focus-visible .cat-ring::before {
+  opacity: 1;
+  animation-play-state: running;
+}
+
+/* =========================================================
+   CTA shine
+   ========================================================= */
+.shine {
+  position: relative;
+  overflow: hidden;
+}
+.shine::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+  transform: skewX(-20deg);
+}
+.shine:hover::after {
+  left: 125%;
+  transition: left 0.8s ease;
+}
+
+/* =========================================================
+   Truck road: الكروت الماشية
+   ========================================================= */
+.marquee-viewport {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 30s linear infinite;
+  will-change: transform;
+}
+.marquee-group {
+  display: flex;
+  flex-shrink: 0;
+  gap: 1.5rem;
+  padding-right: 1.5rem;
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* =========================================================
+   Truck road: الطريق
+   ========================================================= */
+/* أعمدة على جنب الطريق (أسرع من الكروت = إحساس بالعمق) */
+.posts {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 22px;
+  height: 22px;
+  background: repeating-linear-gradient(to right, #94a3b8 0 3px, transparent 3px 180px);
+  background-size: 180px 100%;
+  opacity: 0.5;
+  animation: scroll-posts 3s linear infinite;
+}
+@keyframes scroll-posts {
+  to { background-position-x: -180px; }
+}
+
+/* الأسفلت والشرطات */
+.asphalt {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 22px;
+  background: #1e293b;
+  display: flex;
+  align-items: center;
+}
+.dashes {
+  width: 100%;
+  height: 3px;
+  background: repeating-linear-gradient(to right, #fde68a 0 30px, transparent 30px 60px);
+  background-size: 60px 3px;
+  animation: scroll-dash 0.9s linear infinite;
+}
+@keyframes scroll-dash {
+  to { background-position-x: -60px; }
+}
+
+/* =========================================================
+   Truck road: الشاحنة
+   ========================================================= */
+.truck-wrap {
+  position: absolute;
+  inset-inline-start: 12%;
+  bottom: 14px;
+  animation: bob 0.5s ease-in-out infinite;
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+.wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin 0.6s linear infinite;
+}
+
+/* خطوط السرعة */
+.speed {
+  position: absolute;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(to left, rgba(148, 163, 184, 0.8), transparent);
+  right: 100%;
+  animation: speed 0.8s linear infinite;
+}
+.s1 { width: 38px; top: 12px; }
+.s2 { width: 28px; top: 26px; animation-delay: -0.3s; }
+.s3 { width: 44px; top: 40px; animation-delay: -0.55s; }
+@keyframes speed {
+  0%   { transform: translateX(10px); opacity: 0; }
+  30%  { opacity: 1; }
+  100% { transform: translateX(-36px); opacity: 0; }
+}
+
+/* وقوف كل حاجة عند الـ hover */
+.marquee:hover .marquee-track,
+.marquee:hover .posts,
+.marquee:hover .dashes,
+.marquee:hover .wheel,
+.marquee:hover .truck-wrap,
+.marquee:hover .speed {
+  animation-play-state: paused;
+}
+
+/* =========================================================
+   Accessibility: تقليل الحركة
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .float-y, .float-rot, .blob, .pulse-ring, .tick,
+  .cat-ring::before,
+  .marquee-track, .posts, .dashes, .wheel, .truck-wrap, .speed {
+    animation: none;
+  }
+}

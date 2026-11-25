@@ -1,0 +1,440 @@
+<section class="cart-page mx-auto max-w-7xl px-4 py-4 pb-36 sm:px-6 sm:py-6 lg:px-8 lg:pb-12">
+  <!-- ============ Hero ============ -->
+  <header
+    appReveal
+    class="hero relative isolate overflow-hidden rounded-[1.75rem] px-5 pt-10 pb-24 text-center sm:rounded-4xl sm:pt-14 sm:pb-28"
+  >
+    <span class="hero-glow hero-glow--a" aria-hidden="true"></span>
+    <span class="hero-glow hero-glow--b" aria-hidden="true"></span>
+
+    <span class="particle" style="--x: 12%; --y: 28%; --d: 3.2s" aria-hidden="true"></span>
+    <span class="particle" style="--x: 84%; --y: 22%; --d: 4.1s" aria-hidden="true"></span>
+    <span class="particle" style="--x: 68%; --y: 62%; --d: 2.8s" aria-hidden="true"></span>
+    <span class="particle" style="--x: 24%; --y: 70%; --d: 3.7s" aria-hidden="true"></span>
+    <span class="particle" style="--x: 50%; --y: 18%; --d: 4.6s" aria-hidden="true"></span>
+
+    <span class="watermark" aria-hidden="true">CART</span>
+
+    <div class="relative flex flex-col items-center">
+      <span
+        class="hero-in inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-semibold text-slate-200 backdrop-blur"
+        style="--h: 0"
+      >
+        <span class="live-dot size-1.5 rounded-full bg-[#00c389]"></span>
+        Secure cart
+      </span>
+
+      <h1
+        class="hero-in mt-5 text-4xl leading-[1.1] font-extrabold tracking-tight sm:text-6xl"
+        style="--h: 1"
+      >
+        <span class="grad-silver block">Review Your</span>
+        <span class="grad-lime block">Shopping Cart</span>
+      </h1>
+
+      <p class="hero-in mt-4 max-w-md text-sm text-slate-300 sm:text-base" style="--h: 2">
+        @if (count()) {
+          You have
+          <span class="font-bold text-[#5eead4]">
+            {{ count() }} {{ count() === 1 ? 'item' : 'items' }}
+          </span>
+          in your cart, ready for checkout.
+        } @else {
+          Your cart is waiting for something great.
+        }
+      </p>
+
+      <div class="hero-in mt-6 flex flex-wrap items-center justify-center gap-2" style="--h: 3">
+        <span class="chip">
+          <i class="fa-solid fa-truck-fast text-[#00c389]" aria-hidden="true"></i>
+          Free shipping
+        </span>
+        <span class="chip">
+          <i class="fa-solid fa-shield-halved text-[#00c389]" aria-hidden="true"></i>
+          Secure payment
+        </span>
+        <span class="chip">
+          <i class="fa-solid fa-bolt text-[#00c389]" aria-hidden="true"></i>
+          Fast delivery
+        </span>
+      </div>
+    </div>
+
+    <!-- Marquee strips (opposite directions) -->
+    <div class="marquee-wrap hero-in mt-10" style="--h: 4" aria-hidden="true">
+      <div class="marquee marquee--a">
+        <div class="marquee-track">
+          @for (n of [1, 2]; track n) {
+            <div class="marquee-group">
+              <span class="m-item"><i class="fa-solid fa-truck-fast"></i> Free Shipping</span>
+              <span class="m-dot"></span>
+              <span class="m-item"><i class="fa-solid fa-shield-halved"></i> Secure Payment</span>
+              <span class="m-dot"></span>
+              <span class="m-item"><i class="fa-solid fa-rotate-left"></i> Easy Returns</span>
+              <span class="m-dot"></span>
+              <span class="m-item"><i class="fa-solid fa-bolt"></i> Fast Delivery</span>
+              <span class="m-dot"></span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="marquee marquee--b">
+        <div class="marquee-track marquee-track--reverse">
+          @for (n of [1, 2]; track n) {
+            <div class="marquee-group">
+              <span class="m-item m-item--outline">Best Prices</span>
+              <span class="m-star"><i class="fa-solid fa-star"></i></span>
+              <span class="m-item m-item--outline">100% Original</span>
+              <span class="m-star"><i class="fa-solid fa-star"></i></span>
+              <span class="m-item m-item--outline">24/7 Support</span>
+              <span class="m-star"><i class="fa-solid fa-star"></i></span>
+              <span class="m-item m-item--outline">New Arrivals</span>
+              <span class="m-star"><i class="fa-solid fa-star"></i></span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ Glass stats bar ============ -->
+  <div
+    appReveal
+    class="stats glass relative z-10 mx-3 -mt-14 grid grid-cols-2 gap-2 rounded-3xl p-2.5 sm:mx-6 sm:-mt-12 sm:grid-cols-3 sm:gap-3 sm:p-3"
+  >
+    <div class="stat">
+      <span class="stat-icon bg-emerald-100 text-[#00805a]">
+        <i class="fa-solid fa-box" aria-hidden="true"></i>
+      </span>
+      <div>
+        <div class="stat-value">{{ count() }}</div>
+        <div class="stat-label">Products</div>
+      </div>
+    </div>
+
+    <div class="stat">
+      <span class="stat-icon bg-sky-100 text-sky-600">
+        <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+      </span>
+      <div>
+        <div class="stat-value">{{ totalUnits() }}</div>
+        <div class="stat-label">Units</div>
+      </div>
+    </div>
+
+    <div class="stat col-span-2 sm:col-span-1">
+      <span class="stat-icon bg-lime-100 text-lime-700">
+        <i class="fa-solid fa-tag" aria-hidden="true"></i>
+      </span>
+      <div>
+        <div class="stat-value">
+          {{ cartDetials().totalCartPrice ?? 0 }}
+          <span class="text-xs font-semibold text-slate-500">EGP</span>
+        </div>
+        <div class="stat-label">Total</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Main Content ============ -->
+  <div class="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
+    <!-- ============ Items ============ -->
+    <div class="flex flex-col gap-4 sm:gap-5 lg:col-span-8">
+      <div appReveal class="list-head flex items-end justify-between gap-4">
+        <div>
+          <div class="text-[10px] font-extrabold tracking-[0.2em] text-[#00a374]">YOUR ITEMS</div>
+          <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+            Review
+            <span class="text-[#00b67d]">Every Item</span>
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          (click)="clearAll()"
+          [disabled]="!count()"
+          class="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40"
+        >
+          <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+          <span class="hidden sm:inline">Clear all items</span>
+          <span class="sm:hidden">Clear</span>
+        </button>
+      </div>
+
+      @if (loading()) {
+        <!-- ============ Skeleton ============ -->
+        <div role="status" aria-label="Loading your cart" class="flex flex-col gap-4 sm:gap-5">
+          @for (n of [1, 2, 3]; track n) {
+            <div
+              class="grid grid-cols-[92px_1fr] items-center gap-4 rounded-3xl border border-slate-200/80 bg-white p-4 sm:grid-cols-[132px_1fr_auto] sm:gap-6 sm:p-5"
+            >
+              <div class="skeleton aspect-square rounded-2xl"></div>
+              <div class="space-y-3">
+                <div class="skeleton h-5 w-3/4 rounded-lg"></div>
+                <div class="skeleton h-4 w-1/2 rounded-lg"></div>
+                <div class="skeleton h-5 w-1/3 rounded-lg"></div>
+              </div>
+              <div class="skeleton col-span-2 h-10 rounded-xl sm:col-span-1 sm:w-36"></div>
+            </div>
+          }
+        </div>
+      } @else if (!count()) {
+        <!-- ============ Empty state ============ -->
+        <div
+          appReveal
+          class="empty flex flex-col items-center rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center"
+        >
+          <div class="empty-icon grid size-24 place-items-center rounded-full bg-emerald-50 text-4xl text-[#00b67d]">
+            <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+          </div>
+          <h3 class="mt-6 text-2xl font-extrabold text-slate-900">Your cart is empty</h3>
+          <p class="mt-2 max-w-sm text-slate-500">
+            Looks like you haven't added anything yet. Explore our products and find something you love.
+          </p>
+          <a
+            href="/home"
+            class="checkout-btn mt-7 inline-flex items-center justify-center gap-2 rounded-2xl px-7 py-3.5 font-bold text-white focus-visible:ring-4 focus-visible:ring-emerald-500/40 focus-visible:outline-none"
+          >
+            <i class="fa-solid fa-bag-shopping text-sm" aria-hidden="true"></i>
+            Start Shopping
+          </a>
+        </div>
+      } @else {
+        <!-- ============ Products ============ -->
+        @for (item of products(); track item.product.id; let i = $index) {
+          <article
+            appReveal
+            class="cart-item group grid grid-cols-[92px_1fr] items-center gap-x-4 gap-y-4 rounded-3xl border border-slate-200/80 bg-white p-4 sm:grid-cols-[132px_1fr_auto] sm:gap-x-6 sm:p-5"
+            [class.is-removing]="removingId() === item.product.id"
+            [class.is-busy]="busyId() === item.product.id"
+            [style.--i]="i"
+          >
+            <div
+              class="img-wrap relative aspect-square overflow-hidden rounded-2xl bg-linear-to-br from-slate-50 to-emerald-50/70"
+            >
+              <img
+                [src]="item.product.imageCover"
+                [alt]="item.product.title"
+                loading="lazy"
+                class="item-img size-full object-contain p-2 mix-blend-multiply"
+              />
+
+              <span
+                class="absolute inset-x-1.5 bottom-1.5 flex items-center justify-center gap-1 rounded-full py-0.5 text-[10px] font-bold text-white backdrop-blur-sm sm:text-[11px]"
+                [class]="item.product.quantity > 0 ? 'bg-[#00b67d]/95' : 'bg-rose-500'"
+              >
+                @if (item.product.quantity > 0) {
+                  <i class="fa-solid fa-check text-[9px]" aria-hidden="true"></i>
+                  In Stock
+                } @else {
+                  <i class="fa-solid fa-xmark text-[9px]" aria-hidden="true"></i>
+                  Out of Stock
+                }
+              </span>
+            </div>
+
+            <div class="min-w-0">
+              <h3 class="line-clamp-2 text-base font-bold text-slate-900 sm:text-xl">
+                {{ item.product.title }}
+              </h3>
+
+              <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-500">
+                <span class="rounded-full bg-emerald-50 px-2.5 py-1 font-semibold text-[#00805a]">
+                  {{ item.product.category.name }}
+                </span>
+                <span>SKU: {{ item.product._id.slice(0, 6).toUpperCase() }}</span>
+              </div>
+
+              <div class="mt-3 text-lg font-extrabold text-[#00805a] sm:text-xl">
+                {{ item.price }} EGP
+                <span class="text-xs font-normal text-slate-400">per unit</span>
+              </div>
+            </div>
+
+            <div
+              class="col-span-2 flex items-center justify-between gap-3 border-t border-dashed border-slate-200 pt-4 sm:col-span-1 sm:flex-col sm:items-end sm:gap-4 sm:border-0 sm:pt-0"
+            >
+              <div
+                class="stepper flex h-10 items-center overflow-hidden rounded-xl border border-slate-200 bg-white sm:order-2"
+                role="group"
+                aria-label="Quantity"
+              >
+                <button
+                  type="button"
+                  aria-label="Decrease quantity"
+                  [disabled]="item.count <= 1"
+                  (click)="changeCount(item, item.count - 1)"
+                  class="qty-btn grid h-full w-10 place-items-center text-slate-500 hover:bg-slate-100 focus-visible:bg-slate-100 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <i class="fa-solid fa-minus text-xs" aria-hidden="true"></i>
+                </button>
+
+                <span
+                  class="qty-value min-w-10 text-center font-bold text-slate-900"
+                  aria-live="polite"
+                >
+                  @if (busyId() === item.product.id && removingId() !== item.product.id) {
+                    <span class="spin" aria-hidden="true"></span>
+                  } @else {
+                    {{ item.count }}
+                  }
+                </span>
+
+                <button
+                  type="button"
+                  aria-label="Increase quantity"
+                  [disabled]="item.count >= item.product.quantity"
+                  (click)="changeCount(item, item.count + 1)"
+                  class="qty-btn grid h-full w-10 place-items-center bg-[#00b67d] text-white hover:bg-[#009e6c] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
+                </button>
+              </div>
+
+              <div class="text-center sm:order-1 sm:text-end">
+                <div class="text-[11px] text-slate-400">Total</div>
+                <div class="text-lg font-extrabold text-slate-900 tabular-nums sm:text-xl">
+                  {{ item.price * item.count }}
+                  <span class="text-xs font-medium text-slate-500">EGP</span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                aria-label="Remove item"
+                (click)="removeItem(item)"
+                class="remove-btn grid size-10 place-items-center rounded-xl bg-rose-50 text-rose-500 transition-colors hover:bg-rose-500 hover:text-white focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:outline-none sm:order-3"
+              >
+                <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+              </button>
+            </div>
+          </article>
+        }
+      }
+
+      <!-- Continue Shopping -->
+      <div appReveal class="foot mt-1">
+        <a
+          href="/home"
+          class="group/back flex w-fit items-center gap-2 rounded-lg py-2 font-semibold text-[#00805a] focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
+        >
+          <i
+            class="fa-solid fa-arrow-left-long transition-transform duration-300 group-hover/back:-translate-x-1 rtl:rotate-180"
+            aria-hidden="true"
+          ></i>
+          Continue Shopping
+        </a>
+      </div>
+    </div>
+
+    <!-- ============ Summary ============ -->
+    <aside class="lg:col-span-4">
+      <div
+        appReveal
+        class="summary sticky top-6 overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xl shadow-slate-900/5"
+      >
+        <div class="summary-head relative overflow-hidden p-6 text-white">
+          <span class="blob" aria-hidden="true"></span>
+
+          <div class="relative flex items-center gap-3 text-xl font-bold">
+            <i class="fa-solid fa-receipt text-[#5eead4]" aria-hidden="true"></i>
+            Order Summary
+          </div>
+
+          <div class="relative mt-1 text-sm font-medium text-slate-300">
+            {{ count() }} {{ count() === 1 ? 'item' : 'items' }} in your cart
+          </div>
+        </div>
+
+        <div class="p-5 sm:p-6">
+          <div class="rounded-2xl border border-emerald-100 bg-emerald-50 p-4 text-[#00805a]">
+            <div class="flex items-center gap-3">
+              <i class="fa-solid fa-truck-fast truck text-lg" aria-hidden="true"></i>
+              <div>
+                <div class="font-bold">Free Shipping!</div>
+                <div class="text-sm font-medium">You qualify for free delivery</div>
+              </div>
+            </div>
+
+            <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-emerald-200/70">
+              <div class="progress-fill h-full rounded-full"></div>
+            </div>
+          </div>
+
+          <dl class="mt-6 space-y-3 text-slate-600">
+            <div class="flex items-center justify-between">
+              <dt>Subtotal</dt>
+              <dd class="font-bold text-slate-900 tabular-nums">
+                {{ cartDetials().totalCartPrice ?? 0 }} EGP
+              </dd>
+            </div>
+            <div class="flex items-center justify-between">
+              <dt>Shipping</dt>
+              <dd class="font-bold text-[#00805a]">FREE</dd>
+            </div>
+          </dl>
+
+          <div class="mt-5 flex items-end justify-between border-t border-dashed border-slate-200 pt-5">
+            <span class="text-lg font-bold text-slate-900">Total</span>
+            <span class="text-3xl font-black tracking-tight text-slate-900 tabular-nums">
+              {{ cartDetials().totalCartPrice ?? 0 }}
+              <span class="text-sm font-semibold text-slate-500">EGP</span>
+            </span>
+          </div>
+
+          <button
+            type="button"
+            (click)="checkout()"
+            [disabled]="!count()"
+            class="checkout-btn group/checkout mt-6 hidden w-full items-center justify-center gap-2 rounded-2xl py-4 font-bold text-white focus-visible:ring-4 focus-visible:ring-emerald-500/40 focus-visible:outline-none lg:flex"
+          >
+            <i class="fa-solid fa-lock text-sm" aria-hidden="true"></i>
+            Secure Checkout
+            <i
+              class="fa-solid fa-arrow-right text-sm transition-transform duration-300 group-hover/checkout:translate-x-1 rtl:rotate-180"
+              aria-hidden="true"
+            ></i>
+          </button>
+
+          <div class="mt-6 flex items-center justify-center gap-6 text-xs font-semibold">
+            <div class="flex items-center gap-1.5 text-[#00805a]">
+              <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+              Secure Payment
+            </div>
+            <div class="flex items-center gap-1.5 text-sky-600">
+              <i class="fa-solid fa-truck-fast" aria-hidden="true"></i>
+              Fast Delivery
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ============ Mobile Checkout Bar ============ -->
+  @if (count()) {
+    <div
+      class="mobile-bar fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/90 px-4 pt-3 backdrop-blur-xl lg:hidden"
+    >
+      <div class="mx-auto flex max-w-xl items-center gap-4">
+        <div class="shrink-0">
+          <div class="text-[11px] text-slate-500">Total</div>
+          <div class="text-xl font-black text-slate-900 tabular-nums">
+            {{ cartDetials().totalCartPrice ?? 0 }}
+            <span class="text-xs font-semibold text-slate-500">EGP</span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          (click)="checkout()"
+          class="checkout-btn flex flex-1 items-center justify-center gap-2 rounded-2xl py-3.5 font-bold text-white focus-visible:ring-4 focus-visible:ring-emerald-500/40 focus-visible:outline-none"
+        >
+          <i class="fa-solid fa-lock text-sm" aria-hidden="true"></i>
+          Secure Checkout
+        </button>
+      </div>
+    </div>
+  }
+</section>

@@ -1,0 +1,667 @@
+:host {
+  --accent: #00c389;
+  --accent-deep: #00b67d;
+  --accent-dark: #009b6b;
+  --lime: #c6f432;
+  --rose: #fb7185;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  display: block;
+  font-family: 'Exo 2', system-ui, sans-serif;
+
+  background:
+    radial-gradient(
+      38% 26% at 100% 42%,
+      rgba(0, 195, 137, 0.14),
+      transparent 70%
+    ),
+    radial-gradient(
+      30% 22% at 0% 20%,
+      rgba(251, 113, 133, 0.08),
+      transparent 70%
+    ),
+    #f7fbfc;
+}
+
+/* =====================================================
+   01. REVEAL SYSTEM
+===================================================== */
+
+[appReveal] {
+  opacity: 0;
+  transform: translateY(28px);
+
+  transition:
+    opacity 700ms var(--ease-out),
+    transform 700ms var(--ease-out);
+
+  will-change: opacity, transform;
+}
+
+[appReveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* =====================================================
+   02. HERO
+===================================================== */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      60% 85% at 100% 0%,
+      rgba(0, 196, 140, 0.45),
+      transparent 62%
+    ),
+    radial-gradient(
+      55% 75% at 0% 100%,
+      rgba(0, 150, 120, 0.32),
+      transparent 62%
+    ),
+    linear-gradient(180deg, #020a12, #03141c 60%, #021017);
+
+  box-shadow: 0 34px 60px -34px rgba(0, 70, 55, 0.6);
+}
+
+/* slowly rotating aurora */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: -30%;
+  z-index: -2;
+
+  background: conic-gradient(
+    from 0deg at 50% 50%,
+    rgba(0, 195, 137, 0),
+    rgba(0, 195, 137, 0.25),
+    rgba(251, 113, 133, 0.14),
+    rgba(0, 150, 120, 0) 60%
+  );
+
+  filter: blur(70px);
+  pointer-events: none;
+
+  animation: aurora 24s linear infinite;
+}
+
+.hero-glow {
+  position: absolute;
+  z-index: -1;
+
+  border-radius: 999px;
+  filter: blur(60px);
+  pointer-events: none;
+
+  animation: breathe 7s ease-in-out infinite;
+}
+
+.hero-glow--a {
+  width: 280px;
+  height: 280px;
+  top: -90px;
+  inset-inline-end: -60px;
+  background: rgba(0, 195, 137, 0.35);
+}
+
+.hero-glow--b {
+  width: 240px;
+  height: 240px;
+  bottom: -90px;
+  inset-inline-start: -60px;
+  background: rgba(251, 113, 133, 0.22);
+  animation-delay: -3s;
+}
+
+.particle {
+  position: absolute;
+  z-index: -1;
+
+  left: var(--x);
+  top: var(--y);
+
+  width: 3px;
+  height: 3px;
+
+  border-radius: 999px;
+  background: #5eead4;
+  box-shadow: 0 0 10px 2px rgba(94, 234, 212, 0.7);
+  pointer-events: none;
+
+  animation: twinkle var(--d) ease-in-out infinite;
+}
+
+.watermark {
+  position: absolute;
+  z-index: -1;
+
+  left: 50%;
+  bottom: -0.18em;
+  translate: -50% 0;
+
+  font-size: clamp(3.5rem, 18vw, 10rem);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1;
+
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.08);
+
+  user-select: none;
+  pointer-events: none;
+
+  animation: drift 9s ease-in-out infinite;
+}
+
+.grad-silver {
+  background: linear-gradient(180deg, #f1f5f9, #94a3b8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.grad-lime {
+  background: linear-gradient(90deg, var(--lime), #4ade9f 65%, #2dd4bf);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+
+  animation: gradient-flow 5s ease-in-out infinite alternate;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  padding: 0.4rem 0.75rem;
+
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.8rem;
+  background: rgba(255, 255, 255, 0.05);
+
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 700;
+
+  backdrop-filter: blur(8px);
+
+  transition:
+    transform 0.3s var(--ease-spring),
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.chip:hover {
+  transform: translateY(-3px) scale(1.03);
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(94, 234, 212, 0.3);
+}
+
+.hero-in {
+  animation: fade-up 0.8s var(--ease-out) both;
+  animation-delay: calc(var(--h, 0) * 110ms + 100ms);
+}
+
+/* the little heart in the hero badge: double beat */
+.heart-beat {
+  display: inline-block;
+  transform-origin: center;
+  filter: drop-shadow(0 0 6px rgba(251, 113, 133, 0.8));
+
+  animation: heartbeat 1.6s ease-in-out infinite;
+}
+
+/* =====================================================
+   03. GLASS STATS
+===================================================== */
+
+.glass {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.94),
+    rgba(238, 246, 248, 0.82)
+  );
+
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(16px);
+
+  box-shadow:
+    0 24px 44px -22px rgba(2, 30, 40, 0.4),
+    0 1px 0 rgba(255, 255, 255, 0.9) inset;
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  padding: 0.75rem 0.9rem;
+  border-radius: 1.1rem;
+  background: rgba(255, 255, 255, 0.6);
+
+  transition:
+    transform 0.35s var(--ease-spring),
+    box-shadow 0.35s ease,
+    background-color 0.3s ease;
+}
+
+.stat-icon {
+  display: grid;
+  place-items: center;
+
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.8rem;
+  font-size: 0.95rem;
+
+  transition:
+    transform 0.4s var(--ease-spring),
+    box-shadow 0.3s ease;
+
+  /* animates `translate`, so the hover `transform` still works */
+  animation: bob 6s ease-in-out infinite;
+}
+
+.stat:nth-child(2) .stat-icon {
+  animation-delay: -1.5s;
+}
+
+.stat:nth-child(3) .stat-icon {
+  animation-delay: -3s;
+}
+
+.stat-value {
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #0b1b2b;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.3s ease;
+}
+
+.stat-label {
+  margin-top: 0.15rem;
+
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #7a8ca3;
+  text-transform: uppercase;
+}
+
+/* =====================================================
+   04. SKELETON
+===================================================== */
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: #eef3f6;
+}
+
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.85) 50%,
+    transparent 70%
+  );
+
+  transform: translateX(-100%);
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+/* =====================================================
+   05. PRODUCT CARDS
+   (--card-delay is set on <app-card> from the template)
+===================================================== */
+
+.wish-cell {
+  position: relative;
+  transform-origin: center;
+}
+
+.wish-cell app-card {
+  display: block;
+
+  /* `backwards` = hidden before it starts, free to hover after it ends */
+  animation: card-in 0.8s var(--ease-out) backwards;
+  animation-delay: calc(var(--card-delay, 0) * 1ms + 120ms);
+}
+
+/* exit: matches the 320ms timeout in the component */
+.wish-cell.is-removing {
+  pointer-events: none;
+  animation: card-out 0.32s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+/* =====================================================
+   06. EMPTY STATE
+===================================================== */
+
+.empty {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.empty::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto -20% -60% -20%;
+  height: 80%;
+
+  background: radial-gradient(
+    closest-side,
+    rgba(251, 113, 133, 0.14),
+    transparent 70%
+  );
+
+  animation: breathe 6s ease-in-out infinite;
+}
+
+.empty-icon {
+  position: relative;
+  animation: float-y 4.5s ease-in-out infinite;
+}
+
+.empty-icon i {
+  animation: heartbeat 2s ease-in-out infinite;
+}
+
+.empty-icon::before,
+.empty-icon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+
+  border: 2px solid rgba(251, 113, 133, 0.45);
+  border-radius: inherit;
+  pointer-events: none;
+
+  animation: ring 2.8s ease-out infinite;
+}
+
+.empty-icon::after {
+  animation-delay: 1.4s;
+}
+
+.cta-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  background-color: var(--accent-deep);
+  box-shadow: 0 14px 30px -12px rgba(0, 195, 137, 0.65);
+
+  transition:
+    transform 0.3s var(--ease-spring),
+    box-shadow 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.cta-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  background: linear-gradient(
+    110deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 65%
+  );
+  background-size: 250% 100%;
+
+  animation: sheen 3.6s ease-in-out infinite;
+}
+
+.cta-btn:active {
+  transform: scale(0.96);
+}
+
+/* =====================================================
+   07. POINTER HOVER
+===================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+  .stat:hover {
+    transform: translateY(-4px);
+    background: #fff;
+    box-shadow: 0 12px 24px -14px rgba(2, 30, 40, 0.3);
+  }
+
+  .stat:hover .stat-icon {
+    transform: rotate(-8deg) scale(1.1);
+    box-shadow: 0 8px 18px -8px rgba(0, 195, 137, 0.4);
+  }
+
+  .stat:hover .stat-value {
+    color: var(--accent-dark);
+  }
+
+  .cta-btn:hover {
+    transform: translateY(-3px);
+    background-color: #00a874;
+    box-shadow: 0 18px 36px -12px rgba(0, 195, 137, 0.8);
+  }
+}
+
+/* =====================================================
+   08. KEYFRAMES
+===================================================== */
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(36px) scale(0.94);
+    filter: blur(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+@keyframes card-out {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(0.82) translateY(10px);
+    filter: blur(6px);
+  }
+}
+
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes heartbeat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  14% {
+    transform: scale(1.28);
+  }
+
+  28% {
+    transform: scale(1);
+  }
+
+  42% {
+    transform: scale(1.18);
+  }
+
+  70% {
+    transform: scale(1);
+  }
+}
+
+@keyframes ring {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+
+  50% {
+    transform: scale(1.18);
+    opacity: 0.55;
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.7);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.4);
+  }
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes bob {
+  50% {
+    translate: 0 -4px;
+  }
+}
+
+@keyframes aurora {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes gradient-flow {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+@keyframes sheen {
+  0% {
+    background-position: 160% 0;
+  }
+
+  60%,
+  100% {
+    background-position: -60% 0;
+  }
+}
+
+/* =====================================================
+   09. RESPONSIVE
+===================================================== */
+
+@media (max-width: 640px) {
+  .hero-glow--a {
+    width: 190px;
+    height: 190px;
+  }
+
+  .hero-glow--b {
+    width: 160px;
+    height: 160px;
+  }
+
+  .watermark {
+    font-size: clamp(3rem, 20vw, 6rem);
+  }
+
+  .wish-cell app-card {
+    animation-duration: 0.6s;
+  }
+}
+
+/* =====================================================
+   10. ACCESSIBILITY
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  [appReveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

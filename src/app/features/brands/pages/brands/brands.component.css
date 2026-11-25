@@ -1,0 +1,141 @@
+:host { display: block; }
+
+/* ---------- ظهور ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px) scale(0.98);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--d, 0ms);
+}
+.reveal.is-visible { opacity: 1; transform: none; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+.fade-up { animation: fadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes blob {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(24px, -18px) scale(1.12); }
+  66% { transform: translate(-18px, 14px) scale(0.92); }
+}
+.blob { animation: blob 12s ease-in-out infinite; animation-delay: var(--d, 0s); }
+
+@keyframes pulseRing {
+  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6); }
+  100% { box-shadow: 0 0 0 12px rgba(52, 211, 153, 0); }
+}
+.pulse-ring { animation: pulseRing 1.8s ease-out infinite; }
+
+/* ---------- Hero ---------- */
+.hero { --mx: 0; --my: 0; }
+.spotlight {
+  background: radial-gradient(520px circle at var(--sx, 50%) var(--sy, 30%), rgba(52, 211, 153, 0.2), transparent 60%);
+}
+.ghost-text {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.09);
+  white-space: nowrap;
+  overflow: hidden;
+  transform: translate(calc(var(--mx) * 18px), calc(var(--my) * 10px));
+  transition: transform 0.3s ease-out;
+}
+.shimmer-text { background-size: 200% auto; animation: shimmer 5s linear infinite; }
+@keyframes shimmer { to { background-position: 200% center; } }
+
+/* ---------- جزيئات ---------- */
+.particle {
+  position: absolute;
+  bottom: -10px;
+  width: var(--s, 4px);
+  height: var(--s, 4px);
+  border-radius: 9999px;
+  background: rgba(110, 231, 183, 0.8);
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.9);
+  animation: rise 9s linear infinite;
+}
+@keyframes rise {
+  0% { transform: translate(0, 0) scale(1); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translate(30px, -34rem) scale(0.4); opacity: 0; }
+}
+
+/* ---------- شريطين اللوجوهات ---------- */
+.m-viewport {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.m-track { display: flex; width: max-content; animation: m-left 45s linear infinite; will-change: transform; }
+.m-track.rev { animation-name: m-right; animation-duration: 55s; }
+.m-group { display: flex; flex-shrink: 0; gap: 1rem; padding-right: 1rem; }
+@keyframes m-left { to { transform: translateX(-50%); } }
+@keyframes m-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+.m-viewport:hover .m-track { animation-play-state: paused; }
+
+.logo-chip {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 8rem;
+  height: 4.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  border: 1px solid #f1f5f9;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.logo-chip:hover {
+  transform: translateY(-4px) scale(1.05);
+  border-color: #a7f3d0;
+  box-shadow: 0 14px 30px -10px rgba(16, 185, 129, 0.35);
+}
+
+/* ---------- كارت البراند 3D ---------- */
+.brand-card {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition:
+    transform 0.25s ease-out,
+    translate 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.5s ease,
+    border-color 0.5s ease;
+}
+.brand-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  background: radial-gradient(280px circle at var(--x, 50%) var(--y, 50%), rgba(16, 185, 129, 0.16), transparent 70%);
+}
+.brand-card:hover::before { opacity: 1; }
+
+.no-scrollbar { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ---------- لمعة الزرار ---------- */
+.shine { position: relative; overflow: hidden; }
+.shine::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+  transform: skewX(-20deg);
+}
+.shine:hover::after { left: 125%; transition: left 0.8s ease; }
+
+/* ---------- تقليل الحركة ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .fade-up, .blob, .pulse-ring, .shimmer-text, .particle, .m-track { animation: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .brand-card, .ghost-text { transform: none; transition: none; }
+}
