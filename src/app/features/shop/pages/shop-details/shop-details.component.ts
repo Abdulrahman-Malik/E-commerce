@@ -1,22 +1,24 @@
+
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
+  DestroyRef,
+  ElementRef,
   HostListener,
+  OnInit,
+  PLATFORM_ID,
   computed,
   inject,
-  OnInit,
   signal,
-  DestroyRef,
 } from '@angular/core';
-
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
 import { finalize } from 'rxjs';
 
-import { ActivatedRoute, RouterLink } from '@angular/router';
-
-import { ShopServices } from '../../../../core/services/shop.services';
 import { CartServices } from '../../../../core/services/cart.services';
-
-import { ToastrService } from 'ngx-toastr';
+import { ShopServices } from '../../../../core/services/shop.services';
 
 // ============================================================
 // Types
@@ -31,6 +33,8 @@ type StockState = 'none' | 'out' | 'low' | 'ok';
 
 type TabId = 'about' | 'specs' | 'shipping';
 
+type ToastKind = 'success' | 'error' | 'warning';
+
 // ============================================================
 // Settings
 // ============================================================
@@ -43,11 +47,17 @@ const SWIPE_THRESHOLD = 50;
 
 const TILT_MIN_WIDTH = 1024;
 
-const TILT_MAX_DEG = 5;
+const TILT_MAX_DEG = 4;
 
 const STICKY_BAR_OFFSET = 640;
 
 const ADDED_FEEDBACK_MS = 1800;
+
+/** Price count-up settings */
+const PRICE_COUNT_DELAY_MS = 600;
+const PRICE_COUNT_DURATION_MS = 900;
+
+const FLY_DURATION_MS = 900;
 
 const CLOTHING_KEYWORDS: string[] = [
   'fashion',
@@ -92,46 +102,48 @@ const SIZE_BUTTON_CLASSES = {
   styleUrl: './shop-details.component.css',
 })
 export class ShopDetailsComponent implements OnInit {
-
   // ============================================================
-  // Inject Services
+  // Inject
   // ============================================================
 
   private readonly destroyRef = inject(DestroyRef);
-
   private readonly activatedRoute = inject(ActivatedRoute);
-
   private readonly shopServices = inject(ShopServices);
-
   private readonly cartServices = inject(CartServices);
-
   private readonly toastrService = inject(ToastrService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly document = inject(DOCUMENT);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   // ============================================================
   // State
   // ============================================================
 
   product = signal<any>({});
-
   productId = signal('');
 
   activeImage = signal('');
-
   selectedSize = signal('');
 
   isAddingToCart = signal(false);
-
   justAdded = signal(false);
-
   isWishlisted = signal(false);
 
   activeTab = signal<TabId>('about');
 
   showStickyBar = signal(false);
-
   shakeSizes = signal(false);
+  lightboxOpen = signal(false);
 
-  tilt = signal({ rx: '0deg', ry: '0deg', gx: '50%', gy: '50%' });
+  /** Animated number shown in the price block */
+  displayPrice = signal(0);
+
+  tilt = signal({
+    rx: '0deg',
+    ry: '0deg',
+    gx: '50%',
+    gy: '50%',
+  });
 
   readonly tabs: { id: TabId; label: string }[] = [
     { id: 'about', label: 'About' },
@@ -139,16 +151,22 @@ export class ShopDetailsComponent implements OnInit {
     { id: 'shipping', label: 'Shipping' },
   ];
 
-  readonly burst = [0, 1, 2, 3, 4, 5, 6, 7];
+  readonly burst = Array.from({ length: 12 }, (_, i) => i);
 
   readonly lowStockLimit = LOW_STOCK_LIMIT;
 
+  /** Number of repeated brand names in the marquee */
+  readonly brandRepeat = [1, 2, 3, 4, 5, 6];
+
   private touchStartX = 0;
+  private swiped = false;
 
   private addedTimer?: ReturnType<typeof setTimeout>;
 
+  private priceRaf = 0;
+
   // ============================================================
-  // Derived data: Images
+  // Derived: Images & Text
   // ============================================================
 
   allImages = computed<string[]>(() => {
@@ -163,16 +181,38 @@ export class ShopDetailsComponent implements OnInit {
     Math.max(0, this.allImages().indexOf(this.activeImage()))
   );
 
+  counter = computed(() =>
+    String(this.activeIndex() + 1).padStart(2, '0')
+  );
+
+  total = computed(() =>
+    String(this.allImages().length).padStart(2, '0')
+  );
+
+  titleWords = computed<string[]>(() =>
+    String(this.product().title ?? '')
+      .split(/\s+/)
+      .filter(Boolean)
+  );
+
+  /** Brand name for the moving brand marquee */
+  brandName = computed(
+    () => this.product()?.brand?.name ?? ''
+  );
+
   tabIndex = computed(() =>
     this.tabs.findIndex((t) => t.id === this.activeTab())
   );
 
   ratingPercent = computed(() =>
-    Math.min(100, Math.max(0, ((this.product().ratingsAverage ?? 0) / 5) * 100))
+    Math.min(
+      100,
+      Math.max(0, ((this.product().ratingsAverage ?? 0) / 5) * 100)
+    )
   );
 
   // ============================================================
-  // Derived data: Price
+  // Derived: Price
   // ============================================================
 
   discountPercent = computed(() => {
@@ -186,7 +226,7 @@ export class ShopDetailsComponent implements OnInit {
   });
 
   // ============================================================
-  // Derived data: Sizes
+  // Derived: Sizes
   // ============================================================
 
   isClothing = computed(() => {
@@ -237,7 +277,7 @@ export class ShopDetailsComponent implements OnInit {
   );
 
   // ============================================================
-  // Derived data: Stock
+  // Derived: Stock
   // ============================================================
 
   isInStock = computed(
@@ -287,7 +327,7 @@ export class ShopDetailsComponent implements OnInit {
   });
 
   // ============================================================
-  // Derived data: Cart
+  // Derived: Cart
   // ============================================================
 
   canAddToCart = computed(() => {
@@ -305,7 +345,7 @@ export class ShopDetailsComponent implements OnInit {
       return 'Select a size';
     }
 
-    return 'Add To Cart';
+    return 'Add to cart';
   });
 
   // ============================================================
@@ -315,9 +355,14 @@ export class ShopDetailsComponent implements OnInit {
   ngOnInit(): void {
     this.getId();
 
-    this.destroyRef.onDestroy(() =>
-      clearTimeout(this.addedTimer)
-    );
+    this.destroyRef.onDestroy(() => {
+      clearTimeout(this.addedTimer);
+
+      if (this.isBrowser) {
+        cancelAnimationFrame(this.priceRaf);
+        this.lockScroll(false);
+      }
+    });
   }
 
   // ============================================================
@@ -333,12 +378,11 @@ export class ShopDetailsComponent implements OnInit {
         if (!id) return;
 
         this.productId.set(id);
-
         this.selectedSize.set('');
-
         this.isWishlisted.set(false);
-
         this.activeTab.set('about');
+
+        this.closeLightbox();
 
         this.getProductDetails();
       });
@@ -351,20 +395,66 @@ export class ShopDetailsComponent implements OnInit {
       .subscribe({
         next: (res) => {
           this.product.set(res.data);
-
           this.activeImage.set(res.data.imageCover);
-
           this.selectedSize.set('');
+
+          this.animatePrice(
+            res.data.priceAfterDiscount ||
+              res.data.price ||
+              0
+          );
         },
 
-        error: (err) => {
-          this.toastrService.error(
+        error: (err: HttpErrorResponse) => {
+          this.notify(
+            'error',
             err.error?.message ||
               'Unable to load product details.',
             'Product Loading Failed'
           );
         },
       });
+  }
+
+  // ============================================================
+  // Motion: Price Count-up
+  // ============================================================
+
+  private animatePrice(target: number): void {
+    // Server / reduced motion: show the final number directly.
+    if (!this.isBrowser || this.prefersReducedMotion()) {
+      this.displayPrice.set(target);
+      return;
+    }
+
+    cancelAnimationFrame(this.priceRaf);
+
+    this.displayPrice.set(0);
+
+    const start =
+      performance.now() + PRICE_COUNT_DELAY_MS;
+
+    const tick = (now: number) => {
+      const t = Math.min(
+        Math.max(
+          (now - start) / PRICE_COUNT_DURATION_MS,
+          0
+        ),
+        1
+      );
+
+      const eased = 1 - Math.pow(1 - t, 4);
+
+      this.displayPrice.set(
+        t === 1 ? target : Math.round(target * eased)
+      );
+
+      if (t < 1) {
+        this.priceRaf = requestAnimationFrame(tick);
+      }
+    };
+
+    this.priceRaf = requestAnimationFrame(tick);
   }
 
   // ============================================================
@@ -384,14 +474,21 @@ export class ShopDetailsComponent implements OnInit {
   }
 
   onTouchStart(event: TouchEvent): void {
-    this.touchStartX = event.changedTouches[0].clientX;
+    this.touchStartX =
+      event.changedTouches[0].clientX;
+
+    this.swiped = false;
   }
 
   onTouchEnd(event: TouchEvent): void {
     const diff =
-      event.changedTouches[0].clientX - this.touchStartX;
+      event.changedTouches[0].clientX -
+      this.touchStartX;
 
     if (Math.abs(diff) < SWIPE_THRESHOLD) return;
+
+    // A swipe must not also count as a tap.
+    this.swiped = true;
 
     if (diff < 0) {
       this.nextImage();
@@ -401,10 +498,56 @@ export class ShopDetailsComponent implements OnInit {
   }
 
   // ============================================================
-  // Actions: 3D tilt (desktop only)
+  // Actions: Lightbox
+  // ============================================================
+
+  openLightbox(): void {
+    if (this.swiped || !this.allImages().length) return;
+
+    this.lightboxOpen.set(true);
+    this.lockScroll(true);
+  }
+
+  closeLightbox(): void {
+    if (!this.lightboxOpen()) return;
+
+    this.lightboxOpen.set(false);
+    this.lockScroll(false);
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onKeydown(event: KeyboardEvent): void {
+    if (!this.lightboxOpen()) return;
+
+    switch (event.key) {
+      case 'Escape':
+        this.closeLightbox();
+        break;
+
+      case 'ArrowRight':
+        this.nextImage();
+        break;
+
+      case 'ArrowLeft':
+        this.previousImage();
+        break;
+    }
+  }
+
+  private lockScroll(lock: boolean): void {
+    if (!this.isBrowser) return;
+
+    this.document.body.style.overflow =
+      lock ? 'hidden' : '';
+  }
+
+  // ============================================================
+  // Actions: 3D Tilt + Zoom Origin
   // ============================================================
 
   onMouseMove(event: MouseEvent): void {
+    if (!this.isBrowser) return;
+
     if (window.innerWidth < TILT_MIN_WIDTH) return;
 
     const rect = (
@@ -412,7 +555,6 @@ export class ShopDetailsComponent implements OnInit {
     ).getBoundingClientRect();
 
     const x = (event.clientX - rect.left) / rect.width;
-
     const y = (event.clientY - rect.top) / rect.height;
 
     this.tilt.set({
@@ -424,7 +566,51 @@ export class ShopDetailsComponent implements OnInit {
   }
 
   onMouseLeave(): void {
-    this.tilt.set({ rx: '0deg', ry: '0deg', gx: '50%', gy: '50%' });
+    this.tilt.set({
+      rx: '0deg',
+      ry: '0deg',
+      gx: '50%',
+      gy: '50%',
+    });
+  }
+
+  // ============================================================
+  // Actions: Magnetic CTA
+  // ============================================================
+
+  onMagnet(event: MouseEvent): void {
+    if (!this.isBrowser) return;
+
+    if (window.innerWidth < TILT_MIN_WIDTH) return;
+
+    const el = event.currentTarget as HTMLElement;
+
+    if ((el as HTMLButtonElement).disabled) return;
+
+    const rect = el.getBoundingClientRect();
+
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+
+    el.style.setProperty(
+      '--mx',
+      `${(x - rect.width / 2) * 0.1}px`
+    );
+
+    el.style.setProperty(
+      '--my',
+      `${(y - rect.height / 2) * 0.22}px`
+    );
+
+    el.style.setProperty('--px', `${x}px`);
+    el.style.setProperty('--py', `${y}px`);
+  }
+
+  onMagnetLeave(event: MouseEvent): void {
+    const el = event.currentTarget as HTMLElement;
+
+    el.style.removeProperty('--mx');
+    el.style.removeProperty('--my');
   }
 
   // ============================================================
@@ -436,28 +622,40 @@ export class ShopDetailsComponent implements OnInit {
   }
 
   // ============================================================
-  // Actions: Share & scroll
+  // Actions: Share & Scroll
   // ============================================================
 
   async share(): Promise<void> {
+    if (!this.isBrowser) return;
+
     const url = window.location.href;
 
     try {
       if (navigator.share) {
-        await navigator.share({ title: this.product().title, url });
+        await navigator.share({
+          title: this.product().title,
+          url,
+        });
       } else {
         await navigator.clipboard.writeText(url);
 
-        this.toastrService.success('Link copied to clipboard.', 'Copied');
+        this.notify(
+          'success',
+          'Link copied to clipboard.',
+          'Copied'
+        );
       }
     } catch {
-      // المستخدم لغى المشاركة
+      // User cancelled sharing or sharing failed.
     }
   }
 
   @HostListener('window:scroll')
   onWindowScroll(): void {
-    const visible = window.scrollY > STICKY_BAR_OFFSET;
+    if (!this.isBrowser) return;
+
+    const visible =
+      window.scrollY > STICKY_BAR_OFFSET;
 
     if (visible !== this.showStickyBar()) {
       this.showStickyBar.set(visible);
@@ -479,17 +677,20 @@ export class ShopDetailsComponent implements OnInit {
   // ============================================================
 
   addToCart(): void {
-
-    // منع الضغط المتكرر أثناء تنفيذ الطلب
+    // Ignore repeated taps while the request is in flight.
     if (this.isAddingToCart()) return;
 
-    // التأكد من اختيار المقاس
+    // A size must be chosen first.
     if (this.showSizes() && !this.selectedSize()) {
       this.shakeSizes.set(true);
 
-      setTimeout(() => this.shakeSizes.set(false), 500);
+      setTimeout(
+        () => this.shakeSizes.set(false),
+        500
+      );
 
-      this.toastrService.warning(
+      this.notify(
+        'warning',
         'Please select a size before adding the product.',
         'Size Required'
       );
@@ -497,9 +698,9 @@ export class ShopDetailsComponent implements OnInit {
       return;
     }
 
-    // التأكد من توفر المنتج
     if (!this.canAddToCart()) {
-      this.toastrService.warning(
+      this.notify(
+        'warning',
         'This product is currently unavailable.',
         'Out of Stock'
       );
@@ -513,26 +714,129 @@ export class ShopDetailsComponent implements OnInit {
       .addAllProductToCart(this.productId())
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.isAddingToCart.set(false))
+        finalize(() =>
+          this.isAddingToCart.set(false)
+        )
       )
       .subscribe({
         next: () => {
-          this.toastrService.success(
+          this.notify(
+            'success',
             'Your product is now waiting in your cart. Happy shopping!',
             'Successfully Added'
           );
 
           this.showAddedFeedback();
+          this.flyToCart();
         },
 
-        error: (err) => {
-          this.toastrService.error(
+        error: (err: HttpErrorResponse) => {
+          this.notify(
+            'error',
             err.error?.message ||
               'Please try again in a moment.',
             'Oops! Something went wrong'
           );
         },
       });
+  }
+
+  /**
+   * A copy of the product image flies to the cart icon.
+   */
+  private flyToCart(): void {
+    if (!this.isBrowser || this.prefersReducedMotion()) {
+      return;
+    }
+
+    const source =
+      this.host.nativeElement.querySelector<HTMLImageElement>(
+        '.sd-slide.is-active'
+      );
+
+    if (!source) return;
+
+    const rect = source.getBoundingClientRect();
+
+    const size = Math.min(
+      rect.width,
+      rect.height,
+      200
+    );
+
+    const startX =
+      rect.left + rect.width / 2 - size / 2;
+
+    const startY =
+      rect.top + rect.height / 2 - size / 2;
+
+    const rtl =
+      getComputedStyle(
+        this.document.documentElement
+      ).direction === 'rtl';
+
+    const endX = rtl
+      ? 40
+      : window.innerWidth - 40 - size;
+
+    const endY = 24;
+
+    const dx = endX - startX;
+    const dy = endY - startY;
+
+    const ghost =
+      this.document.createElement('img');
+
+    ghost.src = source.currentSrc || source.src;
+    ghost.alt = '';
+
+    ghost.setAttribute('aria-hidden', 'true');
+
+    Object.assign(ghost.style, {
+      position: 'fixed',
+      left: `${startX}px`,
+      top: `${startY}px`,
+      width: `${size}px`,
+      height: `${size}px`,
+      objectFit: 'cover',
+      borderRadius: '24px',
+      zIndex: '9999',
+      pointerEvents: 'none',
+      boxShadow: '0 30px 60px rgba(0,0,0,.35)',
+    });
+
+    this.document.body.appendChild(ghost);
+
+    const animation = ghost.animate(
+      [
+        {
+          transform:
+            'translate(0, 0) scale(1) rotate(0deg)',
+          opacity: 1,
+          borderRadius: '24px',
+        },
+        {
+          transform: `translate(${dx * 0.45}px, ${
+            dy * 0.45 - 90
+          }px) scale(0.6) rotate(-6deg)`,
+          opacity: 1,
+          offset: 0.45,
+        },
+        {
+          transform: `translate(${dx}px, ${dy}px) scale(0.12) rotate(10deg)`,
+          opacity: 0.2,
+          borderRadius: '50%',
+        },
+      ],
+      {
+        duration: FLY_DURATION_MS,
+        easing: 'cubic-bezier(.5, 0, .3, 1)',
+        fill: 'forwards',
+      }
+    );
+
+    animation.onfinish = () => ghost.remove();
+    animation.oncancel = () => ghost.remove();
   }
 
   // ============================================================
@@ -562,6 +866,26 @@ export class ShopDetailsComponent implements OnInit {
   // Helpers
   // ============================================================
 
+  /** Toasts should only run in the browser. */
+  private notify(
+    kind: ToastKind,
+    message: string,
+    title: string
+  ): void {
+    if (!this.isBrowser) return;
+
+    this.toastrService[kind](message, title);
+  }
+
+  private prefersReducedMotion(): boolean {
+    return (
+      this.isBrowser &&
+      matchMedia(
+        '(prefers-reduced-motion: reduce)'
+      ).matches
+    );
+  }
+
   private showAddedFeedback(): void {
     clearTimeout(this.addedTimer);
 
@@ -578,10 +902,13 @@ export class ShopDetailsComponent implements OnInit {
 
     if (!images.length) return;
 
-    const current = images.indexOf(this.activeImage());
+    const current = images.indexOf(
+      this.activeImage()
+    );
 
     const next =
-      (current + step + images.length) % images.length;
+      (current + step + images.length) %
+      images.length;
 
     this.activeImage.set(images[next]);
   }
@@ -591,9 +918,12 @@ export class ShopDetailsComponent implements OnInit {
   ): ProductSize[] {
     const count = DEFAULT_SIZES.length;
 
-    const base = Math.floor(totalQuantity / count);
+    const base = Math.floor(
+      totalQuantity / count
+    );
 
-    const remainder = totalQuantity % count;
+    const remainder =
+      totalQuantity % count;
 
     return DEFAULT_SIZES.map((label, i) => ({
       label,

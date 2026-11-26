@@ -1,7 +1,10 @@
 @if (product().title) {
-  <section class="sd-page relative min-h-screen overflow-x-clip text-[#14231b]">
+  <section class="sd-page relative min-h-dvh overflow-x-clip text-[#14231b]">
 
-    <!-- Ambient mesh -->
+    <!-- Page scroll progress (pure CSS, hidden where unsupported) -->
+    <div class="sd-progress" aria-hidden="true"></div>
+
+    <!-- Ambient light -->
     <div class="pointer-events-none absolute inset-x-0 top-0 h-[640px] overflow-hidden" aria-hidden="true">
       <div class="sd-blob absolute -left-32 -top-32 size-[320px] rounded-full bg-emerald-200/60 blur-[110px] sm:size-[540px]"></div>
       <div class="sd-blob sd-blob-2 absolute -right-24 top-16 size-[260px] rounded-full bg-amber-200/60 blur-[110px] sm:size-[420px]"></div>
@@ -22,23 +25,44 @@
       </div>
     </div>
 
-    <div class="relative mx-auto max-w-[1440px] px-4 pb-32 pt-5 sm:px-6 sm:pt-8 lg:px-10 lg:pb-24 xl:px-14">
+    <div class="relative mx-auto max-w-[1440px] px-4 pb-32 pt-5 sm:px-6 sm:pt-8 lg:px-10 lg:pb-24 xl:px-14 2xl:max-w-[1600px]">
 
       <!-- Breadcrumb + share -->
-      <div class="sd-rise mb-5 flex items-center justify-between gap-3 sm:mb-8" style="--d:0">
+      <div class="sd-fade mb-5 flex items-center justify-between gap-3 sm:mb-8">
         <nav class="flex min-w-0 items-center gap-2 text-xs font-semibold text-gray-400" aria-label="Breadcrumb">
           <a routerLink="/home" class="transition hover:text-emerald-700">Home</a>
-          <i class="fa-solid fa-chevron-right text-[8px]"></i>
+          <i class="fa-solid fa-chevron-right text-[8px] rtl:rotate-180" aria-hidden="true"></i>
           <a routerLink="/shop" class="transition hover:text-emerald-700">Collection</a>
-          <i class="fa-solid fa-chevron-right text-[8px]"></i>
+          <i class="fa-solid fa-chevron-right text-[8px] rtl:rotate-180" aria-hidden="true"></i>
           <span class="max-w-[110px] truncate text-emerald-800 sm:max-w-[280px]">{{ product().title }}</span>
         </nav>
 
         <button type="button" (click)="share()" aria-label="Share product"
-          class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-gray-600 shadow-sm ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:text-emerald-700 active:scale-90">
-          <i class="fa-solid fa-arrow-up-from-bracket text-xs"></i>
+          class="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-gray-600 shadow-sm ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:text-emerald-700 active:scale-90 sm:size-10">
+          <i class="fa-solid fa-arrow-up-from-bracket text-xs" aria-hidden="true"></i>
         </button>
       </div>
+
+      <!-- Brand ribbons: two crossed bands swaying back and forth in opposite phase -->
+      @if (brandName()) {
+        <div class="sd-ribbons relative left-1/2 z-0 mb-6 w-screen -translate-x-1/2 sm:mb-10" aria-hidden="true">
+          <div class="sd-ribbon sd-ribbon-a">
+            <div class="sd-ribbon-track">
+              @for (n of brandRepeat; track n) {
+                <span class="sd-ribbon-item">{{ brandName() }}<i class="sd-ribbon-mark fa-solid fa-star"></i></span>
+              }
+            </div>
+          </div>
+
+          <div class="sd-ribbon sd-ribbon-b">
+            <div class="sd-ribbon-track">
+              @for (n of brandRepeat; track n) {
+                <span class="sd-ribbon-item">{{ brandName() }}<i class="sd-ribbon-mark fa-solid fa-star"></i></span>
+              }
+            </div>
+          </div>
+        </div>
+      }
 
       <div class="grid items-start gap-7 md:grid-cols-2 md:gap-8 lg:grid-cols-12 lg:gap-12 xl:gap-16">
 
@@ -52,7 +76,8 @@
                 (touchend)="onTouchEnd($event)"
                 (mousemove)="onMouseMove($event)"
                 (mouseleave)="onMouseLeave()"
-                class="sd-stage group relative isolate -mx-4 aspect-[4/5] overflow-hidden rounded-b-[2rem] bg-[#dfe7da] sm:mx-0 sm:rounded-[2rem] lg:aspect-[1/1.05]"
+                (click)="openLightbox()"
+                class="sd-stage group relative isolate -mx-4 aspect-[4/5] overflow-hidden bg-[#dfe7da] sm:mx-0 lg:aspect-[1/1.05] lg:max-h-[calc(100dvh-8rem)] lg:min-h-[420px] lg:w-full"
                 [style.--rx]="tilt().rx"
                 [style.--ry]="tilt().ry"
                 [style.--gx]="tilt().gx"
@@ -66,6 +91,7 @@
                     class="sd-slide absolute inset-0 size-full object-cover"
                     [class.is-active]="activeIndex() === i"
                     [attr.aria-hidden]="activeIndex() !== i"
+                    draggable="false"
                   />
                 }
 
@@ -91,8 +117,8 @@
                 <div class="absolute inset-x-4 top-11 z-20 flex items-start justify-between sm:inset-x-5">
                   <div class="flex flex-col items-start gap-2">
                     @if (discountPercent() > 0) {
-                      <span class="sd-pop rounded-full bg-white px-3 py-1.5 text-[11px] font-extrabold text-[#173e2d] shadow-xl" style="--d:6">
-                        -{{ discountPercent() }}% OFF
+                      <span class="sd-pop sd-discount rounded-full bg-white px-3 py-1.5 text-[11px] font-extrabold text-[#173e2d] shadow-xl" style="--d:6">
+                        -{{ discountPercent() }}% off
                       </span>
                     }
                     <span class="sd-pop flex items-center gap-2 rounded-full border border-white/30 bg-black/30 px-3 py-1.5 text-[11px] font-bold text-white backdrop-blur-xl" style="--d:7">
@@ -102,20 +128,34 @@
                   </div>
 
                   <button type="button" (click)="toggleWishlist(); $event.stopPropagation()" [attr.aria-pressed]="isWishlisted()" aria-label="Toggle wishlist"
-                    class="sd-heart grid size-10 cursor-pointer place-items-center rounded-full border border-white/30 bg-black/30 text-white backdrop-blur-xl transition-all duration-300 hover:scale-110 sm:size-11"
+                    class="sd-heart relative grid size-11 cursor-pointer place-items-center rounded-full border border-white/30 bg-black/30 text-white backdrop-blur-xl transition-all duration-300 hover:scale-110"
                     [class.is-on]="isWishlisted()">
-                    <i [class]="isWishlisted() ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
+                    <i [class]="isWishlisted() ? 'fa-solid fa-heart' : 'fa-regular fa-heart'" aria-hidden="true"></i>
                   </button>
+                </div>
+
+                <!-- Counter + fullscreen -->
+                <div class="absolute inset-x-4 bottom-4 z-20 flex items-center justify-between sm:inset-x-5">
+                  <span class="flex items-center gap-1.5 rounded-full border border-white/25 bg-black/35 px-3 py-1.5 text-[11px] font-bold tabular-nums text-white backdrop-blur-xl">
+                    @for (c of [counter()]; track c) {
+                      <span class="sd-swap">{{ c }}</span>
+                    }
+                    <span class="text-white/50">/ {{ total() }}</span>
+                  </span>
+
+                  <span class="sd-expand grid size-10 place-items-center rounded-full border border-white/25 bg-black/35 text-white backdrop-blur-xl" aria-hidden="true">
+                    <i class="fa-solid fa-expand text-xs"></i>
+                  </span>
                 </div>
 
                 @if (allImages().length > 1) {
                   <button type="button" (click)="previousImage(); $event.stopPropagation()" aria-label="Previous image"
-                    class="sd-nav sd-nav-l absolute left-3 top-1/2 z-20 grid size-10 cursor-pointer place-items-center rounded-full border border-white/30 bg-black/30 text-white backdrop-blur-xl transition hover:bg-white hover:text-[#173e2d] sm:size-11">
-                    <i class="fa-solid fa-chevron-left text-xs"></i>
+                    class="sd-nav sd-nav-l absolute left-3 top-1/2 z-20 grid size-11 cursor-pointer place-items-center rounded-full border border-white/30 bg-black/30 text-white backdrop-blur-xl transition hover:bg-white hover:text-[#173e2d]">
+                    <i class="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i>
                   </button>
                   <button type="button" (click)="nextImage(); $event.stopPropagation()" aria-label="Next image"
-                    class="sd-nav sd-nav-r absolute right-3 top-1/2 z-20 grid size-10 cursor-pointer place-items-center rounded-full border border-white/30 bg-black/30 text-white backdrop-blur-xl transition hover:bg-white hover:text-[#173e2d] sm:size-11">
-                    <i class="fa-solid fa-chevron-right text-xs"></i>
+                    class="sd-nav sd-nav-r absolute right-3 top-1/2 z-20 grid size-11 cursor-pointer place-items-center rounded-full border border-white/30 bg-black/30 text-white backdrop-blur-xl transition hover:bg-white hover:text-[#173e2d]">
+                    <i class="fa-solid fa-chevron-right text-xs" aria-hidden="true"></i>
                   </button>
                 }
               </div>
@@ -123,12 +163,12 @@
 
             <!-- Thumbnails -->
             @if (allImages().length > 1) {
-              <div class="sd-thumbs flex gap-2.5 overflow-x-auto pb-1 lg:order-1 lg:max-h-[640px] lg:w-20 lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden lg:pb-0 xl:w-24">
+              <div class="sd-thumbs flex gap-2.5 overflow-x-auto pb-1 lg:order-1 lg:max-h-[calc(100dvh-8rem)] lg:w-20 lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden lg:pb-0 xl:w-24">
                 @for (img of allImages(); track img; let i = $index) {
                   <button type="button" (click)="changeImage(img)" [attr.aria-label]="'Show image ' + (i + 1)"
                     class="sd-thumb sd-pop relative size-16 shrink-0 cursor-pointer overflow-hidden rounded-2xl bg-white sm:size-20 lg:size-auto lg:aspect-square"
                     [style.--d]="i + 3" [class.is-active]="activeIndex() === i">
-                    <img [src]="img" [alt]="product().title" class="size-full object-cover" />
+                    <img [src]="img" [alt]="product().title" class="size-full object-cover" draggable="false" />
                   </button>
                 }
               </div>
@@ -139,15 +179,18 @@
         <!-- ================= PURCHASE PANEL ================= -->
         <div class="lg:col-span-5">
 
-          <span class="sd-rise inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-white px-3.5 py-1.5 text-xs font-bold text-emerald-800" style="--d:1">
-            <i class="fa-solid fa-leaf text-[10px]"></i>{{ product().category?.name }}
+          <span class="sd-rise inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-white px-3.5 py-1.5 text-xs font-bold text-emerald-800" style="--d:0">
+            <i class="fa-solid fa-leaf text-[10px]" aria-hidden="true"></i>{{ product().category?.name }}
           </span>
 
-          <h1 class="sd-rise sd-display mt-4 text-[2.1rem] leading-[1.05] sm:text-4xl xl:text-[3.25rem]" style="--d:2">
-            {{ product().title }}
+          <!-- Title: each word rises out of a mask -->
+          <h1 class="sd-display sd-title mt-4 text-[clamp(2rem,4.2vw,3.5rem)] leading-[1.05] text-balance" [attr.aria-label]="product().title">
+            @for (w of titleWords(); track $index) {
+              <span class="sd-word" aria-hidden="true"><span class="sd-word-in" [style.--i]="$index">{{ w }}</span></span>
+            }
           </h1>
 
-          <div class="sd-rise mt-4 flex flex-wrap items-center gap-x-4 gap-y-2" style="--d:3">
+          <div class="sd-rise mt-4 flex flex-wrap items-center gap-x-4 gap-y-2" style="--d:2">
             @if (product().brand?.name) {
               <p class="text-sm font-semibold text-gray-400">by <span class="text-emerald-800">{{ product().brand?.name }}</span></p>
             }
@@ -161,12 +204,10 @@
             </div>
           </div>
 
-          <!-- Price -->
-          <div class="sd-rise mt-6 flex flex-wrap items-end gap-x-4 gap-y-2 border-y border-gray-200/80 py-5" style="--d:4">
+          <!-- Price: counts up once the product arrives -->
+          <div class="sd-rise mt-6 flex flex-wrap items-end gap-x-4 gap-y-2 border-y border-gray-200/80 py-5" style="--d:3">
             <div class="flex items-baseline gap-2">
-              @for (p of [product().priceAfterDiscount || product().price]; track p) {
-                <span class="sd-swap sd-display text-4xl sm:text-5xl">{{ p }}</span>
-              }
+              <span class="sd-display sd-price text-[clamp(2.5rem,5vw,3.5rem)] leading-none">{{ displayPrice() }}</span>
               <span class="text-sm font-extrabold text-emerald-700">EGP</span>
             </div>
             @if (product().priceAfterDiscount) {
@@ -177,7 +218,7 @@
 
           <!-- Sizes -->
           @if (showSizes()) {
-            <div class="sd-rise mt-6" style="--d:5">
+            <div class="sd-rise mt-6" style="--d:4">
               <div class="mb-3 flex items-center justify-between">
                 <p class="text-sm font-extrabold">Size</p>
                 <span class="text-xs font-semibold text-gray-400">{{ selectedSize() ? 'Selected: ' + selectedSize() : 'Pick one' }}</span>
@@ -204,7 +245,7 @@
           }
 
           <!-- Stock -->
-          <div class="sd-rise mt-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3.5 shadow-sm ring-1 ring-black/5" style="--d:6">
+          <div class="sd-rise mt-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3.5 shadow-sm ring-1 ring-black/5" style="--d:5">
             <div class="flex items-center gap-2.5">
               <span class="sd-live size-2.5 rounded-full" [class]="stockDotClass()"></span>
               @for (m of [stockMessage()]; track m) {
@@ -215,28 +256,28 @@
           </div>
 
           <!-- Desktop actions -->
-          <div #cta class="sd-rise mt-6 hidden gap-3 md:flex" style="--d:7">
+          <div #cta class="sd-rise mt-6 hidden gap-3 md:flex" style="--d:6">
             <button type="button" (click)="addToCart()" [disabled]="!canAddToCart() || isAddingToCart()"
-              class="sd-cta group relative flex min-h-14 flex-1 cursor-pointer items-center justify-center gap-3 rounded-2xl bg-[#173e2d] px-6 text-sm font-extrabold text-white shadow-xl shadow-emerald-950/25 transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+              (mousemove)="onMagnet($event)" (mouseleave)="onMagnetLeave($event)"
+              class="sd-cta group relative flex min-h-14 flex-1 cursor-pointer items-center justify-center gap-3 rounded-2xl px-6 text-sm font-extrabold text-white shadow-xl shadow-emerald-950/25 transition-[box-shadow,opacity] duration-300 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
               [class.is-done]="justAdded()">
               @if (justAdded()) {
-                @for (n of burst; track n) { <span class="sd-burst" [style.--a]="n * 45 + 'deg'"></span> }
+                @for (n of burst; track n) { <span class="sd-burst" [style.--a]="n * 30 + 'deg'"></span> }
               }
               @if (isAddingToCart()) {
-                <i class="fa-solid fa-spinner fa-spin text-base"></i><span>Adding...</span>
+                <i class="fa-solid fa-spinner fa-spin text-base" aria-hidden="true"></i><span>Adding...</span>
               } @else if (justAdded()) {
-                <i class="sd-check fa-solid fa-check text-base"></i><span>Added to cart</span>
+                <i class="sd-check fa-solid fa-check text-base" aria-hidden="true"></i><span>Added to cart</span>
               } @else {
-                <i class="fa-solid fa-bag-shopping text-base transition-transform group-hover:-rotate-12"></i>
+                <i class="fa-solid fa-bag-shopping text-base transition-transform group-hover:-rotate-12" aria-hidden="true"></i>
                 <span>{{ cartLabel() }}</span>
-                <i class="fa-solid fa-arrow-right text-xs transition-transform group-hover:translate-x-1.5"></i>
               }
             </button>
 
             <button type="button" (click)="toggleWishlist()" [attr.aria-pressed]="isWishlisted()" aria-label="Toggle wishlist"
-              class="sd-heart-lg grid size-14 cursor-pointer place-items-center rounded-2xl border border-gray-200 bg-white text-gray-700 transition-all duration-300 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-500 active:scale-95"
+              class="sd-heart-lg relative grid size-14 cursor-pointer place-items-center rounded-2xl border border-gray-200 bg-white text-gray-700 transition-all duration-300 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-500 active:scale-95"
               [class.is-on]="isWishlisted()">
-              <i class="text-xl" [class]="isWishlisted() ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
+              <i class="text-xl" [class]="isWishlisted() ? 'fa-solid fa-heart' : 'fa-regular fa-heart'" aria-hidden="true"></i>
             </button>
           </div>
 
@@ -247,8 +288,8 @@
               { icon: 'fa-rotate-left', title: 'Easy returns', text: 'Within 14 days' },
               { icon: 'fa-shield-halved', title: 'Secure pay', text: 'Protected checkout' }
             ]; track item.title; let i = $index) {
-              <div class="sd-benefit sd-rise rounded-2xl bg-[#e9f0e8] p-3 text-center sm:p-4" [style.--d]="8 + i">
-                <i class="fa-solid text-lg text-emerald-700" [class]="item.icon"></i>
+              <div class="sd-benefit sd-rise rounded-2xl bg-[#e9f0e8] p-3 text-center sm:p-4" [style.--d]="7 + i">
+                <i class="fa-solid text-lg text-emerald-700" [class]="item.icon" aria-hidden="true"></i>
                 <p class="mt-2 text-[11px] font-extrabold sm:text-xs">{{ item.title }}</p>
                 <p class="mt-0.5 hidden text-[11px] text-gray-500 sm:block">{{ item.text }}</p>
               </div>
@@ -256,11 +297,11 @@
           </div>
 
           <!-- Tabs -->
-          <div class="sd-rise mt-7" style="--d:11">
+          <div class="sd-rise mt-7" style="--d:10">
             <div class="relative grid grid-cols-3 border-b border-gray-200" role="tablist">
               @for (t of tabs; track t.id; let i = $index) {
                 <button type="button" role="tab" (click)="activeTab.set(t.id)" [attr.aria-selected]="activeTab() === t.id"
-                  class="cursor-pointer pb-3 text-sm font-extrabold transition-colors"
+                  class="min-h-11 cursor-pointer pb-3 text-sm font-extrabold transition-colors"
                   [class]="activeTab() === t.id ? 'text-[#173e2d]' : 'text-gray-400 hover:text-gray-700'">
                   {{ t.label }}
                 </button>
@@ -272,7 +313,7 @@
               <div class="sd-swap py-5 text-xs" role="tabpanel">
                 @switch (t) {
                   @case ('about') {
-                    <p class="text-sm leading-7 text-gray-500">{{ product().description }}</p>
+                    <p class="max-w-prose text-sm leading-7 text-gray-500">{{ product().description }}</p>
                   }
                   @case ('specs') {
                     <div class="space-y-3">
@@ -285,7 +326,7 @@
                     </div>
                   }
                   @default {
-                    <p class="text-sm leading-7 text-gray-500">Fast delivery to your door. Easy returns within 14 days of receiving your order.</p>
+                    <p class="max-w-prose text-sm leading-7 text-gray-500">Fast delivery to your door. Easy returns within 14 days of receiving your order.</p>
                   }
                 }
               </div>
@@ -307,31 +348,77 @@
         </div>
 
         <button type="button" (click)="addToCart()" [disabled]="!canAddToCart() || isAddingToCart()"
-          class="sd-cta relative flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#173e2d] px-4 text-sm font-extrabold text-white shadow-lg transition active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
+          class="sd-cta relative flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-sm font-extrabold text-white shadow-lg transition active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
           [class.is-done]="justAdded()">
           @if (justAdded()) {
-            @for (n of burst; track n) { <span class="sd-burst" [style.--a]="n * 45 + 'deg'"></span> }
+            @for (n of burst; track n) { <span class="sd-burst" [style.--a]="n * 30 + 'deg'"></span> }
           }
           @if (isAddingToCart()) {
-            <i class="fa-solid fa-spinner fa-spin"></i><span>Adding...</span>
+            <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Adding...</span>
           } @else if (justAdded()) {
-            <i class="sd-check fa-solid fa-check"></i><span>Added</span>
+            <i class="sd-check fa-solid fa-check" aria-hidden="true"></i><span>Added</span>
           } @else {
-            <i class="fa-solid fa-bag-shopping"></i><span>{{ cartLabel() }}</span>
+            <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i><span>{{ cartLabel() }}</span>
           }
         </button>
 
         <button type="button" (click)="toggleWishlist()" aria-label="Toggle wishlist"
-          class="sd-heart-lg grid size-12 shrink-0 cursor-pointer place-items-center rounded-xl border border-gray-200 bg-white text-gray-700 active:scale-95"
+          class="sd-heart-lg relative grid size-12 shrink-0 cursor-pointer place-items-center rounded-xl border border-gray-200 bg-white text-gray-700 active:scale-95"
           [class.is-on]="isWishlisted()">
-          <i [class]="isWishlisted() ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
+          <i [class]="isWishlisted() ? 'fa-solid fa-heart' : 'fa-regular fa-heart'" aria-hidden="true"></i>
         </button>
       </div>
     </div>
+
+    <!-- ================= LIGHTBOX ================= -->
+    @if (lightboxOpen()) {
+      <div class="sd-lb fixed inset-0 z-[70] flex flex-col bg-[#07130d]/95 backdrop-blur-md"
+        role="dialog" aria-modal="true" aria-label="Product images" (click)="closeLightbox()">
+
+        <div class="flex items-center justify-between px-4 py-3 sm:px-6" (click)="$event.stopPropagation()">
+          <span class="text-sm font-bold tabular-nums text-white/80">{{ counter() }} / {{ total() }}</span>
+          <button type="button" (click)="closeLightbox()" aria-label="Close"
+            class="grid size-11 cursor-pointer place-items-center rounded-full bg-white/10 text-white transition hover:bg-white hover:text-[#173e2d] active:scale-90">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="relative flex min-h-0 flex-1 items-center justify-center px-4 sm:px-20"
+          (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event)">
+          @for (img of [activeImage()]; track img) {
+            <img [src]="img" [alt]="product().title" (click)="$event.stopPropagation()" draggable="false"
+              class="sd-lb-img max-h-full max-w-full rounded-2xl object-contain shadow-2xl" />
+          }
+
+          @if (allImages().length > 1) {
+            <button type="button" (click)="previousImage(); $event.stopPropagation()" aria-label="Previous image"
+              class="absolute left-3 top-1/2 hidden size-12 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/10 text-white transition hover:bg-white hover:text-[#173e2d] sm:grid">
+              <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+            </button>
+            <button type="button" (click)="nextImage(); $event.stopPropagation()" aria-label="Next image"
+              class="absolute right-3 top-1/2 hidden size-12 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/10 text-white transition hover:bg-white hover:text-[#173e2d] sm:grid">
+              <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            </button>
+          }
+        </div>
+
+        @if (allImages().length > 1) {
+          <div class="sd-thumbs flex justify-center gap-2 overflow-x-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3"
+            (click)="$event.stopPropagation()">
+            @for (img of allImages(); track img; let i = $index) {
+              <button type="button" (click)="changeImage(img)" [attr.aria-label]="'Show image ' + (i + 1)"
+                class="sd-thumb size-14 shrink-0 cursor-pointer overflow-hidden rounded-xl sm:size-16" [class.is-active]="activeIndex() === i">
+                <img [src]="img" [alt]="product().title" class="size-full object-cover" draggable="false" />
+              </button>
+            }
+          </div>
+        }
+      </div>
+    }
   </section>
 } @else {
 
-  <section class="sd-page min-h-screen px-4 py-10 sm:px-6 lg:px-10">
+  <section class="sd-page min-h-dvh px-4 py-10 sm:px-6 lg:px-10">
     <div class="mx-auto grid max-w-[1440px] gap-8 md:grid-cols-2 lg:grid-cols-12 lg:gap-12">
       <div class="sd-skel aspect-[4/5] rounded-[2rem] lg:col-span-7 lg:aspect-[1/1.05]"></div>
       <div class="space-y-4 lg:col-span-5">
