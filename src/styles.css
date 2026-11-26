@@ -2,8 +2,7 @@
 @plugin "flowbite/plugin";
 @source "../node_modules/flowbite";
 @import 'tailwindcss';
-@import 'ngx-toastr/toastr';
-
+@import '@openng/ngx-toastr/toastr';
 @import './styles/applyfonts.css';
 
 @utility container {

@@ -1,29 +1,38 @@
+
 import {
   ApplicationConfig,
   importProvidersFrom,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 
-import { provideRouter, withInMemoryScrolling, withViewTransitions } from '@angular/router';
+import {
+  provideRouter,
+  withInMemoryScrolling,
+  withViewTransitions,
+} from '@angular/router';
 
 import { provideClientHydration } from '@angular/platform-browser';
-import { NgxSpinnerModule } from 'ngx-spinner';
-import { provideToastr } from 'ngx-toastr';
+import { provideAnimations } from '@angular/platform-browser/animations';
 
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
+
+import { NgxSpinnerModule } from 'ngx-spinner';
+import { provideToastr } from '@openng/ngx-toastr';
 
 import { routes } from './app.routes';
 
 import { loadingInterceptor } from './core/interceptors/loading-interceptor';
 import { errorInterceptor } from './core/interceptors/error-interceptor';
 import { headerInterceptor } from './core/interceptors/header-interceptor';
-import { provideAnimations } from '@angular/platform-browser/animations';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
 
-    provideToastr(),
+    // Animations
+    provideAnimations(),
+
+    // Router
     provideRouter(
       routes,
       withInMemoryScrolling({
@@ -33,10 +42,13 @@ export const appConfig: ApplicationConfig = {
       withViewTransitions(),
     ),
 
+    // SSR Hydration
     provideClientHydration(),
 
+    // Spinner
     importProvidersFrom(NgxSpinnerModule),
 
+    // Toastr
     provideToastr({
       timeOut: 3500,
       positionClass: 'toast-top-right',
@@ -50,6 +62,13 @@ export const appConfig: ApplicationConfig = {
       progressAnimation: 'decreasing',
     }),
 
-    provideHttpClient(withInterceptors([loadingInterceptor, errorInterceptor, headerInterceptor])),
+    // HTTP Interceptors
+    provideHttpClient(
+      withInterceptors([
+        loadingInterceptor,
+        errorInterceptor,
+        headerInterceptor,
+      ]),
+    ),
   ],
 };
