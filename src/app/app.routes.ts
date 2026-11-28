@@ -85,10 +85,10 @@ export const routes: Routes = [
       import('./features/brands/pages/brand-details/brand-details.component').then(
         (m) => m.BrandDetailsComponent,
       ),
-      
-  }, 
+
+  },
  {
-  path: 'checkOut 1',
+  path: 'checkout/:id',
   canActivate: [authGuard],
   loadComponent: () =>
     import('./features/payment/pages/checkout/checkout.component')

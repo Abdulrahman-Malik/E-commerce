@@ -1,9 +1,3 @@
-/* =========================================================
-   Product Card — premium animated style
-   Works with the existing card.component.html / .ts as-is.
-   Optional: stagger entrance from the parent grid with
-   [style.--card-delay.ms]="i * 70"
-   ========================================================= */
 
 /* ---------- Tokens ---------- */
 :host {
@@ -16,6 +10,7 @@
 
   display: block;
   height: 100%;
+  min-width: 0;
   animation: card-in 0.7s var(--ease-out) both;
   animation-delay: var(--card-delay, 0ms);
 }
@@ -108,6 +103,8 @@
 }
 
 /* ---------- Image stage ---------- */
+/* NOTE: image padding is controlled by Tailwind classes in the HTML
+   (p-3 sm:p-5 lg:p-6 2xl:p-8) — do not set padding here. */
 .img {
   transform: translate3d(0, 0, 0) scale(1);
   transition: transform 0.7s var(--ease-out);
@@ -353,6 +350,17 @@
     display: none;
   }
 
+  /* Keep quick-add visible even on wide touch screens (iPad landscape),
+     where Tailwind's lg:group-hover would otherwise hide it on tap */
+  .quick-add {
+    scale: none !important;
+    opacity: 1 !important;
+  }
+
+  .quick-add:disabled {
+    opacity: 0.4 !important;
+  }
+
   .sweep::before,
   .sweep::after,
   .glow {
@@ -369,14 +377,11 @@
     border-radius: calc(1.4rem + 1px);
   }
 
-  .img {
-    padding: 1rem;
-  }
-}
-
-@media (min-width: 1536px) {
-  .img {
-    padding: 2rem;
+  /* Lighter shadow = smoother scrolling with 2 cards per row */
+  .ring {
+    box-shadow:
+      0 1px 2px rgba(15, 23, 42, 0.05),
+      0 4px 12px -8px rgba(15, 23, 42, 0.18);
   }
 }
 

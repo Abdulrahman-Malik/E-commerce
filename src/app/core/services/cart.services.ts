@@ -1,29 +1,42 @@
-import { HttpClient, HttpHandler } from '@angular/common/http';
-import { inject, Service } from '@angular/core';
+
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment.development';
-import { observableToBeFn } from 'rxjs/internal/testing/TestScheduler';
 
-@Service()
+@Injectable({
+  providedIn: 'root',
+})
 export class CartServices {
-  private readonly httpClient = inject(HttpClient)
-  addAllProductToCart(productId:string):Observable<any>{
-    return this.httpClient.post(environment.baseUrl +`cart`,{
-    productId: productId
-})
+  private readonly httpClient = inject(HttpClient);
+  private readonly baseUrl = `${environment.baseUrl}cart`;
+
+  // إضافة كل المنتجات إلى السلة
+  addAllProductToCart(productId: string): Observable<any> {
+    return this.httpClient.post(this.baseUrl, {
+      productId,
+    });
   }
-  updateToCart(productId:string , count:number):Observable<any>{
-    return this.httpClient.put(environment.baseUrl+`cart/${productId}`,{
-    count:count
-})
+
+  // تعديل كمية منتج في السلة
+  updateToCart(productId: string, count: number): Observable<any> {
+    return this.httpClient.put(`${this.baseUrl}/${productId}`, {
+      count,
+    });
   }
- getLoggedProductToCart():Observable<any>{
-    return this.httpClient.get(environment.baseUrl+`cart`)
+
+  // جلب منتجات السلة الخاصة بالمستخدم
+  getLoggedProductToCart(): Observable<any> {
+    return this.httpClient.get(this.baseUrl);
   }
-  removeSpecificCartItem(productId:string):Observable<any>{
-    return this.httpClient.delete(environment.baseUrl+`cart/${productId}`)
+
+  // حذف منتج محدد من السلة
+  removeSpecificCartItem(productId: string): Observable<any> {
+    return this.httpClient.delete(`${this.baseUrl}/${productId}`);
   }
-  clearUserCart():Observable<any>{
-    return this.httpClient.delete(environment.baseUrl+`cart`)
+
+  // حذف جميع منتجات السلة
+  clearUserCart(): Observable<any> {
+    return this.httpClient.delete(this.baseUrl);
   }
 }

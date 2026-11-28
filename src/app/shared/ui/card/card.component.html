@@ -1,4 +1,3 @@
-
 <div
   class="card group h-full"
   (mousemove)="onMove($event)"
@@ -6,13 +5,11 @@
 >
   <div class="ring h-full">
     <article
-      class="relative isolate flex h-full flex-col overflow-hidden rounded-[1.4rem] bg-white p-3"
+      class="relative isolate flex h-full min-w-0 flex-col overflow-hidden rounded-[1.4rem] bg-white p-2 sm:p-3"
     >
 
       <!-- Mouse Glow -->
-      <span
-        class="glow pointer-events-none absolute inset-0 z-0"
-      ></span>
+      <span class="glow pointer-events-none absolute inset-0 z-0"></span>
 
       <!-- Full Card Link -->
       <a
@@ -23,17 +20,17 @@
 
       <!-- Image Stage -->
       <div
-        class="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-linear-to-br from-gray-50 via-white to-emerald-50/50"
+        class="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-linear-to-br from-gray-50 via-white to-emerald-50/50 sm:rounded-2xl"
       >
 
         <!-- Product Badges -->
         <div
-          class="pointer-events-none absolute start-3 top-3 z-20 flex flex-col items-start gap-1.5"
+          class="pointer-events-none absolute start-1.5 top-1.5 z-20 flex flex-col items-start gap-1 sm:start-3 sm:top-3 sm:gap-1.5"
         >
 
           @if (discount() > 0) {
             <span
-              class="badge-sale rounded-lg bg-rose-500 px-2.5 py-1 text-[10px] font-extrabold tracking-wider text-white shadow-lg shadow-rose-500/30"
+              class="badge-sale rounded-md bg-rose-500 px-1.5 py-0.5 text-[9px] font-extrabold tracking-wider text-white shadow-lg shadow-rose-500/30 sm:rounded-lg sm:px-2.5 sm:py-1 sm:text-[10px]"
             >
               -{{ discount() }}%
             </span>
@@ -41,19 +38,20 @@
 
           @if (!inStock()) {
             <span
-              class="rounded-lg bg-white/90 px-2.5 py-1 text-[10px] font-bold text-rose-600 shadow-sm backdrop-blur-md"
+              class="rounded-md bg-white/90 px-1.5 py-0.5 text-[9px] font-bold text-rose-600 shadow-sm backdrop-blur-md sm:rounded-lg sm:px-2.5 sm:py-1 sm:text-[10px]"
             >
               Out of Stock
             </span>
           } @else if (lowStock()) {
             <span
-              class="flex items-center gap-1.5 rounded-lg bg-white/90 px-2.5 py-1 text-[10px] font-bold text-amber-600 shadow-sm backdrop-blur-md"
+              class="flex items-center gap-1 rounded-md bg-white/90 px-1.5 py-0.5 text-[9px] font-bold text-amber-600 shadow-sm backdrop-blur-md sm:gap-1.5 sm:rounded-lg sm:px-2.5 sm:py-1 sm:text-[10px]"
             >
               <span
-                class="pulse-dot size-1.5 rounded-full bg-amber-500"
+                class="pulse-dot size-1.5 shrink-0 rounded-full bg-amber-500"
               ></span>
-
-              Only {{ product().quantity }} left
+              <span class="whitespace-nowrap">
+                <span class="hidden sm:inline">Only </span>{{ product().quantity }} left
+              </span>
             </span>
           }
 
@@ -61,7 +59,7 @@
 
         <!-- Product Actions -->
         <div
-          class="absolute end-3 top-3 z-20 flex flex-col gap-2"
+          class="absolute end-1.5 top-1.5 z-20 flex flex-col gap-1.5 sm:end-3 sm:top-3 sm:gap-2"
         >
 
           <!-- Wishlist -->
@@ -72,7 +70,7 @@
             [attr.aria-label]="
               wished() ? 'Remove from wishlist' : 'Add to wishlist'
             "
-            class="relative grid size-9 cursor-pointer place-items-center rounded-full border border-white/60 bg-white/90 shadow-md backdrop-blur-md transition-all duration-300 hover:scale-110 active:scale-90"
+            class="relative grid size-8 cursor-pointer place-items-center rounded-full border border-white/60 bg-white/90 shadow-md backdrop-blur-md transition-all duration-300 hover:scale-110 active:scale-90 sm:size-9"
             [class]="
               wished()
                 ? 'text-rose-500'
@@ -87,7 +85,7 @@
             }
 
             <i
-              class="text-xs"
+              class="text-[11px] sm:text-xs"
               [class]="
                 wished()
                   ? 'fa-solid fa-heart heart-pop'
@@ -98,25 +96,22 @@
 
           </button>
 
-          <!-- Quick View -->
+          <!-- Quick View (مخفي على الموبيل لتوفير المساحة) -->
           <a
             [routerLink]="['/shop', product().id, product().slug]"
             (click)="$event.stopPropagation()"
             aria-label="Quick view"
             title="Quick view"
-            class="act act-1 grid size-9 place-items-center rounded-full border border-white/60 bg-white/90 text-gray-600 shadow-md backdrop-blur-md transition-colors hover:bg-emerald-600 hover:text-white"
+            class="act act-1 hidden size-9 place-items-center rounded-full border border-white/60 bg-white/90 text-gray-600 shadow-md backdrop-blur-md transition-colors hover:bg-emerald-600 hover:text-white sm:grid"
           >
-            <i
-              class="fa-regular fa-eye text-xs"
-              aria-hidden="true"
-            ></i>
+            <i class="fa-regular fa-eye text-xs" aria-hidden="true"></i>
           </a>
 
         </div>
 
         <!-- Image Shadow -->
         <span
-          class="img-shadow pointer-events-none absolute inset-x-10 bottom-6 h-4 rounded-full bg-emerald-900/15 blur-md"
+          class="img-shadow pointer-events-none absolute inset-x-6 bottom-4 h-3 rounded-full bg-emerald-900/15 blur-md sm:inset-x-10 sm:bottom-6 sm:h-4"
         ></span>
 
         <!-- Product Image -->
@@ -124,14 +119,12 @@
           [src]="product().imageCover"
           [alt]="product().title"
           loading="lazy"
-          class="img h-full w-full object-contain p-6"
+          class="img h-full w-full object-contain p-3 sm:p-5 lg:p-6 2xl:p-8"
           [class]="inStock() ? '' : 'opacity-50 grayscale'"
         />
 
         <!-- Image Shine -->
-        <span
-          class="sweep pointer-events-none absolute inset-0 z-10"
-        ></span>
+        <span class="sweep pointer-events-none absolute inset-0 z-10"></span>
 
         <!-- Desktop Add To Cart -->
         <div class="cta absolute inset-x-3 bottom-3 z-20 hidden lg:block">
@@ -149,23 +142,16 @@
           >
 
             @if (added()) {
-              <i
-                class="fa-solid fa-check check-pop text-sm"
-              ></i>
+              <i class="fa-solid fa-check check-pop text-sm"></i>
 
               ADDED
 
               @for (s of sparks; track s) {
-                <span
-                  class="spark"
-                  [style.--a.deg]="s * 60"
-                ></span>
+                <span class="spark" [style.--a.deg]="s * 60"></span>
               }
 
             } @else {
-              <i
-                class="fa-solid fa-bag-shopping text-sm"
-              ></i>
+              <i class="fa-solid fa-bag-shopping text-sm"></i>
 
               {{ inStock() ? 'ADD TO CART' : 'SOLD OUT' }}
             }
@@ -178,14 +164,14 @@
 
       <!-- Product Information -->
       <div
-        class="relative mt-4 flex flex-1 flex-col justify-between px-1.5 pb-1"
+        class="relative mt-2.5 flex min-w-0 flex-1 flex-col justify-between px-0.5 pb-0.5 sm:mt-4 sm:px-1.5 sm:pb-1"
       >
 
-        <div>
+        <div class="min-w-0">
 
           <!-- Category -->
           <span
-            class="block truncate text-[11px] font-extrabold uppercase tracking-wider text-emerald-600"
+            class="block truncate text-[9px] font-extrabold uppercase tracking-wider text-emerald-600 sm:text-[11px]"
           >
             {{ product().category?.name || 'General' }}
           </span>
@@ -193,24 +179,24 @@
           <!-- Title -->
           <h3
             [title]="product().title"
-            class="mt-1 line-clamp-2 min-h-[2.5rem] text-sm font-bold leading-snug text-gray-900 transition-colors duration-300 group-hover:text-emerald-700 sm:text-base"
+            class="mt-0.5 line-clamp-2 min-h-[2.2rem] text-[13px] font-bold leading-snug text-gray-900 transition-colors duration-300 group-hover:text-emerald-700 sm:mt-1 sm:min-h-[2.5rem] sm:text-sm lg:text-base"
           >
             {{ product().title }}
           </h3>
 
           <!-- Rating -->
           <div
-            class="mt-2 flex items-center gap-2 text-xs font-semibold text-gray-500"
+            class="mt-1.5 flex items-center gap-1 text-[10px] font-semibold text-gray-500 sm:mt-2 sm:gap-2 sm:text-xs"
           >
 
             <div
               dir="ltr"
-              class="relative inline-flex text-[11px] leading-none"
+              class="relative inline-flex text-[9px] leading-none sm:text-[11px]"
               aria-hidden="true"
             >
 
               <!-- Empty Stars -->
-              <span class="flex gap-0.5 text-gray-200">
+              <span class="flex gap-px text-gray-200 sm:gap-0.5">
                 @for (s of stars; track s) {
                   <i class="fa-solid fa-star"></i>
                 }
@@ -218,7 +204,7 @@
 
               <!-- Filled Stars -->
               <span
-                class="stars-fill absolute left-0 top-0 flex gap-0.5 overflow-hidden text-amber-400"
+                class="stars-fill absolute left-0 top-0 flex gap-px overflow-hidden text-amber-400 sm:gap-0.5"
                 [style.width.%]="ratingPct()"
               >
                 @for (s of stars; track s) {
@@ -230,7 +216,8 @@
 
             {{ product().ratingsAverage }}
 
-            <span class="font-normal text-gray-400">
+            <!-- عدد التقييمات يظهر من sm وطالع -->
+            <span class="hidden font-normal text-gray-400 sm:inline">
               ({{ product().ratingsQuantity }})
             </span>
 
@@ -240,23 +227,27 @@
 
         <!-- Price & Quick Add -->
         <div
-          class="mt-4 flex items-center justify-between border-t border-dashed border-gray-200 pt-3"
+          class="mt-2.5 flex items-center justify-between gap-1.5 border-t border-dashed border-gray-200 pt-2 sm:mt-4 sm:gap-2 sm:pt-3"
         >
 
           <!-- Product Price -->
-          <div class="flex flex-wrap items-baseline gap-x-2">
+          <div
+            class="flex min-w-0 flex-col sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-2"
+          >
 
-            <span class="price text-lg font-black text-gray-900">
+            <span
+              class="price text-sm font-black leading-tight text-gray-900 sm:text-base lg:text-lg"
+            >
               {{ displayPrice() }}
 
-              <span class="text-xs font-bold text-emerald-700">
+              <span class="text-[10px] font-bold text-emerald-700 sm:text-xs">
                 EGP
               </span>
             </span>
 
             @if (discount() > 0) {
               <span
-                class="text-xs font-semibold text-gray-400 line-through"
+                class="text-[10px] font-semibold leading-tight text-gray-400 line-through sm:text-xs"
               >
                 {{ product().price }} EGP
               </span>
@@ -270,7 +261,7 @@
             (click)="$event.stopPropagation(); addToCart()"
             [disabled]="!inStock() || added() || isAddingToCart()"
             aria-label="Quick add to cart"
-            class="relative z-20 grid size-10 shrink-0 cursor-pointer place-items-center rounded-xl transition-all duration-300 active:scale-90 disabled:cursor-not-allowed disabled:opacity-40 lg:group-hover:scale-0 lg:group-hover:opacity-0"
+            class="quick-add relative z-20 grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg transition-all duration-300 active:scale-90 disabled:cursor-not-allowed disabled:opacity-40 sm:size-10 sm:rounded-xl lg:group-hover:scale-0 lg:group-hover:opacity-0"
             [class]="
               added()
                 ? 'rotate-[360deg] bg-emerald-500 text-white'
@@ -280,11 +271,7 @@
 
             <i
               class="fa-solid text-xs"
-              [class]="
-                added()
-                  ? 'fa-check check-pop'
-                  : 'fa-plus'
-              "
+              [class]="added() ? 'fa-check check-pop' : 'fa-plus'"
               aria-hidden="true"
             ></i>
 

@@ -7,6 +7,7 @@ import {
 
 import {
   provideRouter,
+  withComponentInputBinding,
   withInMemoryScrolling,
   withViewTransitions,
 } from '@angular/router';
@@ -40,9 +41,9 @@ export const appConfig: ApplicationConfig = {
         anchorScrolling: 'enabled',
       }),
       withViewTransitions(),
+      withComponentInputBinding()
     ),
 
-    // SSR Hydration
     provideClientHydration(),
 
     // Spinner

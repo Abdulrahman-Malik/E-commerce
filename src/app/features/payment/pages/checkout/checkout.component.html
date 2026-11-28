@@ -1,1 +1,654 @@
-<p>checkout works!</p>
+<section
+  class="pm"
+  [class.is-card]="method() === 'card'"
+  [class.is-cash]="method() === 'cash'"
+  (pointermove)="onPointer($event)"
+  (pointerleave)="onLeave()"
+  [style.--px]="px()"
+  [style.--py]="py()"
+>
+  <!-- Ambient layers -->
+  <canvas #bg class="bg" aria-hidden="true"></canvas>
+  <span class="blob b1" aria-hidden="true"></span>
+  <span class="blob b2" aria-hidden="true"></span>
+  <span class="spot" aria-hidden="true"></span>
+  <canvas #fx class="fx" aria-hidden="true"></canvas>
+
+  <!-- Header -->
+  <header class="head">
+    <p class="eyebrow rv">
+      <i class="fa-solid fa-lock"></i>
+      Secure checkout
+    </p>
+
+    <h2 class="split" aria-label="Payment">
+      @for (c of title; track $index) {
+        <span class="chr" aria-hidden="true" [style.--i]="$index">{{ c }}</span>
+      }
+    </h2>
+
+    <p class="sub rv" style="--d: 450ms">
+      Add your address and choose a payment method to complete your order.
+    </p>
+  </header>
+
+  <!-- Reusable animated card preview -->
+  <ng-template #cardPreview>
+    <div class="scene" aria-hidden="true">
+      <div class="card-enter">
+        <div class="pop" [class.go]="status() === 'success'">
+          <div class="float">
+            <div class="tilt">
+              <div class="flipper" [class.flip]="flipped()">
+                <!-- Front face -->
+                <div
+                  class="face front"
+                  [attr.data-brand]="brand()"
+                  [class.complete]="cardForm.controls.number.valid"
+                  [class.b-visa]="brand() === 'visa'"
+                  [class.b-mc]="brand() === 'mc'"
+                >
+                  <span class="tint t-visa"></span>
+                  <span class="tint t-mc"></span>
+                  <span class="holo"></span>
+
+                  <span class="glare" [style.--gx]="gx() + '%'" [style.--gy]="gy() + '%'"></span>
+
+                  <span class="scan" [class.on]="status() === 'loading'"></span>
+
+                  <div class="face-top">
+                    <div class="par-2 chip-row">
+                      <span class="chip"><span></span></span>
+                      <i class="fa-solid fa-wifi contactless"></i>
+                    </div>
+
+                    <i
+                      class="brand-ico par-3"
+                      [class.fa-brands]="brand() !== 'none'"
+                      [class.fa-solid]="brand() === 'none'"
+                      [class]="brandIcon()"
+                    ></i>
+                  </div>
+
+                  <div class="num par-2">
+                    @for (g of numberGroups(); track $index) {
+                      <span class="grp">
+                        @for (ch of g; track $index) {
+                          <span class="ch" [class.dim]="ch === '•'">
+                            {{ ch }}
+                          </span>
+                        }
+                      </span>
+                    }
+                  </div>
+
+                  <div class="face-bottom par-1">
+                    <div class="min-w-0">
+                      <p class="lbl">Card holder</p>
+                      <p class="val truncate">{{ holderView() }}</p>
+                    </div>
+
+                    <div>
+                      <p class="lbl">Expires</p>
+                      <p class="val">{{ expiryView() }}</p>
+                    </div>
+                  </div>
+
+                  <span class="seal" [class.on]="status() === 'success'">
+                    <svg
+                      viewBox="0 0 52 52"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="3"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <circle class="c" cx="26" cy="26" r="23" />
+                      <path class="t" d="M15 27l8 8 14-16" />
+                    </svg>
+                    <b>Ready</b>
+                  </span>
+                </div>
+
+                <!-- Back face -->
+                <div
+                  class="face back"
+                  [class.b-visa]="brand() === 'visa'"
+                  [class.b-mc]="brand() === 'mc'"
+                >
+                  <span class="tint t-visa"></span>
+                  <span class="tint t-mc"></span>
+
+                  <span class="glare" [style.--gx]="gx() + '%'" [style.--gy]="gy() + '%'"></span>
+
+                  <div class="stripe"></div>
+
+                  <div class="sign-row">
+                    <span class="sign"></span>
+                    <span class="cvv-box">{{ cvvView() }}</span>
+                  </div>
+
+                  <p class="back-note">Authorized signature. Never share your CVV with anyone.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-shadow"></div>
+    </div>
+  </ng-template>
+
+  <div class="layout">
+    <!-- ================= MAIN ================= -->
+    <div class="main">
+      <!-- Shipping address -->
+      <section class="panel addr rv" style="--d: 120ms" aria-labelledby="addr-title">
+        <div class="panel-head">
+          <h3 id="addr-title">Shipping address</h3>
+
+          <span
+            class="prog"
+            [class.full]="addrProgress() === 3"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="3"
+            [attr.aria-valuenow]="addrProgress()"
+          >
+            <span class="prog-bar">
+              <i [style.width.%]="addrProgress() * 33.34"></i>
+            </span>
+            <b>{{ addrProgress() }}/3</b>
+          </span>
+        </div>
+
+        <form [formGroup]="addressForm" class="form" novalidate>
+          <!-- Address details -->
+          <div
+            class="field full"
+            [class.invalid]="bad(addressForm, 'details')"
+            [class.ok]="addressForm.controls.details.valid"
+            style="--i: 0"
+          >
+            <label for="ad-details">Address details</label>
+
+            <div class="wrap">
+              <input
+                id="ad-details"
+                formControlName="details"
+                placeholder="Street, building, apartment"
+                autocomplete="street-address"
+              />
+
+              <i class="fa-solid fa-location-dot ico"></i>
+              <span class="bar"></span>
+            </div>
+
+            @if (bad(addressForm, 'details')) {
+              <small class="err"> Enter your full address (at least 5 characters). </small>
+            }
+          </div>
+
+          <!-- Phone -->
+          <div
+            class="field"
+            [class.invalid]="bad(addressForm, 'phone')"
+            [class.ok]="addressForm.controls.phone.valid"
+            style="--i: 1"
+          >
+            <label for="ad-phone">Phone</label>
+
+            <div class="wrap">
+              <input
+                id="ad-phone"
+                formControlName="phone"
+                placeholder="01012345678"
+                inputmode="tel"
+                autocomplete="tel"
+                maxlength="11"
+              />
+
+              <i class="fa-solid fa-phone ico"></i>
+              <span class="bar"></span>
+            </div>
+
+            @if (bad(addressForm, 'phone')) {
+              <small class="err"> Enter a valid Egyptian mobile number. </small>
+            }
+          </div>
+
+          <!-- City -->
+          <div
+            class="field"
+            [class.invalid]="bad(addressForm, 'city')"
+            [class.ok]="addressForm.controls.city.valid"
+            style="--i: 2"
+          >
+            <label for="ad-city">City</label>
+
+            <div class="wrap">
+              <input
+                id="ad-city"
+                formControlName="city"
+                placeholder="Cairo"
+                autocomplete="address-level2"
+              />
+
+              <i class="fa-solid fa-city ico"></i>
+              <span class="bar"></span>
+            </div>
+
+            @if (bad(addressForm, 'city')) {
+              <small class="err">Enter your city.</small>
+            }
+          </div>
+        </form>
+      </section>
+
+      <!-- Payment methods -->
+      <div
+        class="methods rv"
+        style="--d: 240ms"
+        role="radiogroup"
+        aria-label="Payment method"
+        [style.--k]="method() === 'cash' ? 1 : 0"
+      >
+        <span class="slider" aria-hidden="true"></span>
+
+        <button
+          type="button"
+          role="radio"
+          class="method"
+          [class.on]="method() === 'card'"
+          [attr.aria-checked]="method() === 'card'"
+          (click)="choose('card')"
+        >
+          <span class="m-ico">
+            <i class="fa-regular fa-credit-card"></i>
+          </span>
+
+          <span class="m-text">
+            <b>Credit or debit card</b>
+            <small>Visa and Mastercard</small>
+          </span>
+
+          <span class="radio"></span>
+        </button>
+
+        <button
+          type="button"
+          role="radio"
+          class="method"
+          [class.on]="method() === 'cash'"
+          [attr.aria-checked]="method() === 'cash'"
+          (click)="choose('cash')"
+        >
+          <span class="m-ico">
+            <i class="fa-solid fa-money-bill-wave"></i>
+          </span>
+
+          <span class="m-text">
+            <b>Cash on delivery</b>
+            <small>Pay the courier when your order arrives</small>
+          </span>
+
+          <span class="radio"></span>
+        </button>
+      </div>
+
+      <!-- Card payment -->
+      <div
+        class="fold pane-card"
+        [class.open]="method() === 'card'"
+        [attr.inert]="method() === 'card' ? null : ''"
+      >
+        <div class="fold-in">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Card preview</h3>
+
+              <span
+                class="prog"
+                [class.full]="progress() === 4"
+                role="progressbar"
+                aria-valuemin="0"
+                aria-valuemax="4"
+                [attr.aria-valuenow]="progress()"
+              >
+                <span class="prog-bar">
+                  <i [style.width.%]="progress() * 25"></i>
+                </span>
+                <b>{{ progress() }}/4</b>
+              </span>
+            </div>
+
+            <div class="preview-inline">
+              <ng-container [ngTemplateOutlet]="cardPreview"></ng-container>
+            </div>
+
+            <form [formGroup]="cardForm" class="form" novalidate>
+              <!-- Card number -->
+              <div class="field full" [class.ok]="cardForm.controls.number.valid" style="--i: 0">
+                <label for="pm-num">Card number</label>
+
+                <div class="wrap">
+                  <input
+                    id="pm-num"
+                    formControlName="number"
+                    placeholder="1234 5678 9012 3456"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    maxlength="19"
+                    (input)="onNumber($event)"
+                    (focus)="flipped.set(false)"
+                  />
+
+                  <i
+                    class="ico"
+                    [class.fa-brands]="brand() !== 'none'"
+                    [class.fa-regular]="brand() === 'none'"
+                    [class]="brandIcon()"
+                  ></i>
+
+                  <span class="bar"></span>
+                </div>
+              </div>
+
+              <!-- Card holder -->
+              <div class="field full" [class.ok]="cardForm.controls.holder.valid" style="--i: 1">
+                <label for="pm-holder">Name on card</label>
+
+                <div class="wrap">
+                  <input
+                    id="pm-holder"
+                    formControlName="holder"
+                    placeholder="As printed on your card"
+                    autocomplete="off"
+                    (focus)="flipped.set(false)"
+                  />
+
+                  <i class="fa-regular fa-user ico"></i>
+                  <span class="bar"></span>
+                </div>
+              </div>
+
+              <!-- Expiry date -->
+              <div class="field" [class.ok]="cardForm.controls.expiry.valid" style="--i: 2">
+                <label for="pm-exp">Expiry date</label>
+
+                <div class="wrap">
+                  <input
+                    id="pm-exp"
+                    formControlName="expiry"
+                    placeholder="MM/YY"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    maxlength="5"
+                    (input)="onExpiry($event)"
+                    (focus)="flipped.set(false)"
+                  />
+
+                  <i class="fa-regular fa-calendar ico"></i>
+                  <span class="bar"></span>
+                </div>
+              </div>
+
+              <!-- CVV -->
+              <div class="field" [class.ok]="cardForm.controls.cvv.valid" style="--i: 3">
+                <label for="pm-cvv">Security code</label>
+
+                <div class="wrap">
+                  <input
+                    id="pm-cvv"
+                    type="password"
+                    formControlName="cvv"
+                    placeholder="CVV"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    maxlength="4"
+                    (focus)="flipped.set(true)"
+                    (blur)="flipped.set(false)"
+                  />
+
+                  <i class="fa-solid fa-lock ico"></i>
+                  <span class="bar"></span>
+                </div>
+              </div>
+
+              <p class="trust full" style="--i: 4">
+                <i class="fa-solid fa-shield-halved"></i>
+                This is a live preview. You'll enter your real card details on Stripe's secure page.
+              </p>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cash on delivery -->
+      <div
+        class="fold pane-cash"
+        [class.open]="method() === 'cash'"
+        [attr.inert]="method() === 'cash' ? null : ''"
+      >
+        <div class="fold-in">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Cash on delivery</h3>
+            </div>
+
+            <div class="cash-scene" [class.go]="status() === 'success'" aria-hidden="true">
+              <span class="sun"></span>
+              <span class="city far"></span>
+              <span class="city mid"></span>
+              <span class="city near"></span>
+
+              <div class="bill-float">
+                <i class="fa-solid fa-money-bill-wave"></i>
+                <span>{{ totalFinal() }} <small>EGP</small></span>
+              </div>
+
+              <span class="cash-ok" [class.on]="status() === 'success'">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M5 13l4 4L19 7" />
+                </svg>
+              </span>
+
+              <div class="truck-wrap">
+                <span class="speed">
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                </span>
+
+                <i class="fa-solid fa-truck-fast truck"></i>
+              </div>
+
+              <div class="road">
+                <span class="dash"></span>
+              </div>
+            </div>
+
+            <!-- Delivery timeline -->
+            <ol class="timeline">
+              @for (s of cashSteps; track s.title; let i = $index) {
+                <li [style.--i]="i">
+                  <span class="dot">
+                    <i class="fa-solid" [class]="s.icon"></i>
+                  </span>
+
+                  <div>
+                    <p class="t-title">{{ s.title }}</p>
+                    <p class="t-text">{{ s.text }}</p>
+                  </div>
+                </li>
+              }
+            </ol>
+
+            <p class="note">
+              <i class="fa-solid fa-circle-info"></i>
+              Please keep the exact amount ready to speed up delivery.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= SUMMARY ================= -->
+    <aside class="summary rv-side" [class.done]="status() === 'success'" aria-label="Order summary">
+      <!-- Card preview -->
+      <div class="fold preview-aside" [class.open]="method() === 'card'">
+        <div class="fold-in">
+          <ng-container [ngTemplateOutlet]="cardPreview"></ng-container>
+        </div>
+      </div>
+
+      <h3>Order summary</h3>
+
+      <dl class="rows">
+        <div class="row" style="--i: 0">
+          <dt>Payment method</dt>
+          <dd>
+            {{ method() === 'card' ? 'Card' : 'Cash on delivery' }}
+          </dd>
+        </div>
+
+        <div class="row total" style="--i: 1">
+          <dt>Total</dt>
+
+          <dd [attr.aria-label]="totalFinal() + ' EGP'">
+            <span class="num-roll" aria-hidden="true">
+              @for (c of totalChars(); track $index) {
+                @if (isDigit(c)) {
+                  <span class="roll">
+                    <span class="strip" [style.--d]="c" [style.--k]="$index">
+                      @for (n of digits; track n) {
+                        <span>{{ n }}</span>
+                      }
+                    </span>
+                  </span>
+                } @else {
+                  <span class="sep">{{ c }}</span>
+                }
+              }
+            </span>
+
+            <small aria-hidden="true">EGP</small>
+          </dd>
+        </div>
+      </dl>
+
+      <!-- Error message -->
+      @if (errorMsg()) {
+        <p class="alert" role="alert">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          {{ errorMsg() }}
+        </p>
+      }
+
+      <!-- Pay button -->
+      <button
+        type="button"
+        (click)="pay()"
+        [disabled]="status() === 'loading'"
+        (pointermove)="btnMove($event)"
+        (pointerleave)="btnLeave($event)"
+        class="pay-btn"
+        [class.shake]="btnShake()"
+        [class.loading]="status() === 'loading'"
+        [class.is-success]="status() === 'success'"
+      >
+        @if (status() === 'loading') {
+          <span class="ring"></span>
+        }
+
+        <span class="btn-in">
+          @switch (status()) {
+            @case ('loading') {
+              <i class="fa-solid fa-lock lock-pulse"></i>
+              <span class="lbl-hide">Processing...</span>
+            }
+
+            @case ('success') {
+              <svg
+                class="tick"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 13l4 4L19 7" />
+              </svg>
+
+              {{ method() === 'card' ? 'Redirecting…' : 'Order confirmed' }}
+            }
+
+            @default {
+              <i class="fa-solid" [class]="method() === 'card' ? 'fa-lock' : 'fa-bag-shopping'"></i>
+
+              {{ method() === 'card' ? 'Pay ' + totalFinal() + ' EGP' : 'Confirm order' }}
+            }
+          }
+        </span>
+      </button>
+
+      <p class="fine">
+        <i class="fa-solid fa-shield-halved"></i>
+        Payments are processed securely.
+      </p>
+
+      <span class="sr-only" role="status" aria-live="polite">
+        {{
+          status() === 'success'
+            ? method() === 'card'
+              ? 'Redirecting to payment'
+              : 'Order confirmed'
+            : ''
+        }}
+      </span>
+    </aside>
+  </div>
+
+  <!-- Success overlay -->
+  @if (status() === 'success') {
+    <div class="shock" aria-hidden="true">
+      <i></i>
+      <i></i>
+      <i></i>
+    </div>
+
+    <div class="done" aria-hidden="true">
+      <div class="done-badge">
+        <svg
+          viewBox="0 0 96 96"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle class="c" cx="48" cy="48" r="42" />
+          <path class="t" d="M30 50l12 12 24-26" />
+        </svg>
+      </div>
+
+      <h3>
+        {{ method() === 'card' ? 'Taking you to secure payment' : 'Order confirmed' }}
+      </h3>
+
+      <p>
+        {{ totalFinal() }} EGP ·
+        {{ method() === 'card' ? 'Card via Stripe' : 'Cash on delivery' }}
+      </p>
+    </div>
+  }
+</section>
